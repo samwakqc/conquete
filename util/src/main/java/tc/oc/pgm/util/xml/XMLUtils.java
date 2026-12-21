@@ -57,7 +57,6 @@ import tc.oc.pgm.util.material.MaterialMatcher;
 import tc.oc.pgm.util.material.matcher.AllMaterialMatcher;
 import tc.oc.pgm.util.material.matcher.BlockMaterialMatcher;
 import tc.oc.pgm.util.math.OffsetVector;
-import tc.oc.pgm.util.platform.Platform;
 import tc.oc.pgm.util.range.Ranges;
 import tc.oc.pgm.util.skin.Skin;
 import tc.oc.pgm.util.text.TextException;
@@ -841,10 +840,7 @@ public final class XMLUtils {
 
   private static PotionEffect createPotionEffect(
       PotionEffectType type, Duration duration, int amplifier, boolean ambient) {
-    // Modern supports infinite durations with value -1
-    int ticks = Platform.isModern() && TimeUtils.isInfinite(duration)
-        ? -1
-        : (int) TimeUtils.toTicks(duration);
+    int ticks = (int) TimeUtils.toTicks(duration);
     return new PotionEffect(type, ticks, amplifier, ambient);
   }
 

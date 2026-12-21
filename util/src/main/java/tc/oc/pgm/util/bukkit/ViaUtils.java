@@ -1,16 +1,12 @@
 package tc.oc.pgm.util.bukkit;
 
-import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
-
 import com.viaversion.viaversion.api.Via;
 import org.bukkit.entity.Player;
-import tc.oc.pgm.util.platform.Platform;
 
 public class ViaUtils {
   public static final int VERSION_1_7 = 5;
   public static final int VERSION_1_8 = 47;
   public static final int VERSION_1_13 = 393;
-  public static final int VERSION_26_1 = 775;
 
   private static final boolean ENABLED = isViaLoaded();
 
@@ -35,7 +31,7 @@ public class ViaUtils {
     if (enabled()) {
       return Via.getAPI().getPlayerVersion(player.getUniqueId());
     } else {
-      return Platform.VARIANT == SPORTPAPER ? VERSION_1_8 : VERSION_26_1;
+      return VERSION_1_8;
     }
   }
 

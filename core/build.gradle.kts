@@ -11,7 +11,6 @@ dependencies {
 
     implementation(project(":util"))
     runtimeOnly(project(":platform-sportpaper")) { exclude("*") }
-    runtimeOnly(project(":platform-modern")) { exclude("*") }
 }
 
 
@@ -24,7 +23,6 @@ tasks.named<ShadowJar>("shadowJar") {
     minimize {
         // Exclude from minimization as they're required at runtime
         exclude(project(":platform-sportpaper"))
-        exclude(project(":platform-modern"))
     }
 
     dependencies {
@@ -85,12 +83,11 @@ tasks {
 
         inputs.property("commitHash", commitHash)
 
-        filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
+        filesMatching(listOf("plugin.yml")) {
             expand(
                 mapOf(
                     "name" to name,
                     "description" to description,
-                    "apiVersion" to "26.1.2",
                     "mainClass" to "tc.oc.pgm.PGMPlugin",
                     "version" to version,
                     "commitHash" to commitHash.get(),
