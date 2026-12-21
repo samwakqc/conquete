@@ -48,7 +48,6 @@ import tc.oc.pgm.command.util.PGMCommandGraph;
 import tc.oc.pgm.db.CacheDatastore;
 import tc.oc.pgm.db.SQLDatastore;
 import tc.oc.pgm.db.SqlUsernameResolver;
-import tc.oc.pgm.host.HostManager;
 import tc.oc.pgm.integrations.SimpleVanishIntegration;
 import tc.oc.pgm.listeners.AntiGriefListener;
 import tc.oc.pgm.listeners.InitialMatchLoader;
@@ -105,7 +104,6 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
   private ScheduledExecutorService executorService;
   private ScheduledExecutorService asyncExecutorService;
   private ChatManager chatManager;
-  private HostManager hostManager;
   private InventoryManager inventoryManager;
   private AfkTracker afkTracker;
   private boolean tablistResizerEnabled;
@@ -248,7 +246,6 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
     }
 
     chatManager = new ChatManager();
-    hostManager = new HostManager();
 
     registerListeners();
     registerCommands();
@@ -391,11 +388,6 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
   @Override
   public ChatManager getChatManager() {
     return chatManager;
-  }
-
-  @Override
-  public HostManager getHostManager() {
-    return hostManager;
   }
 
   private void registerCommands() {

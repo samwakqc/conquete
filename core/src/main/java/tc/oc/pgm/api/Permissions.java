@@ -21,7 +21,6 @@ public interface Permissions {
   String ADMINCHAT = ROOT + ".adminchat"; // Secret chat with other operators
   String GAMEPLAY = ROOT + ".gameplay"; // Edit gameplay such as time limits, destroyables, modes
   String RESIZE = ROOT + ".resize"; // Resize the number of players per match
-  String HOST = ROOT + ".host"; // Can create a player-hosted match
   String JOIN = ROOT + ".join"; // Allowed to join a match as a participant
   String JOIN_CHOOSE = JOIN + ".choose"; // Can choose which team to join
   String JOIN_FULL = ROOT + ".full"; // Can join a team or server if it is full
@@ -52,7 +51,6 @@ public interface Permissions {
       "pgm.default",
       PermissionDefault.TRUE,
       new ImmutableMap.Builder<String, Boolean>()
-          .put(HOST, true)
           .put(JOIN, true)
           .put(LEAVE, true)
           .put(VIEW_INVENTORY, true)
