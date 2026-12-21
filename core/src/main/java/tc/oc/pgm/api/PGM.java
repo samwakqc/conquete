@@ -12,6 +12,7 @@ import tc.oc.pgm.api.map.MapLibrary;
 import tc.oc.pgm.api.map.MapOrder;
 import tc.oc.pgm.api.match.MatchManager;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.host.HostManager;
 import tc.oc.pgm.namedecorations.NameDecorationRegistry;
 import tc.oc.pgm.tablist.MatchTabManager;
 import tc.oc.pgm.util.listener.AfkTracker;
@@ -45,6 +46,8 @@ public interface PGM extends Plugin {
   AfkTracker getAfkTracker();
 
   ChatManager getChatManager();
+
+  HostManager getHostManager();
 
   AtomicReference<PGM> GLOBAL = new AtomicReference<>(null);
 

@@ -32,6 +32,7 @@ import tc.oc.pgm.command.ActionCommand;
 import tc.oc.pgm.command.AdminCommand;
 import tc.oc.pgm.command.CancelCommand;
 import tc.oc.pgm.command.ClassCommand;
+import tc.oc.pgm.command.CreateHostCommand;
 import tc.oc.pgm.command.CycleCommand;
 import tc.oc.pgm.command.FinishCommand;
 import tc.oc.pgm.command.FreeForAllCommand;
@@ -111,6 +112,7 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
     register(new AdminCommand());
     register(new CancelCommand());
     register(new ClassCommand());
+    register(new CreateHostCommand());
     register(new CycleCommand());
     register(new FinishCommand());
     register(new FreeForAllCommand());
