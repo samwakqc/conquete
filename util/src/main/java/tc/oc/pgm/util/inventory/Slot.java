@@ -25,7 +25,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.Nullable;
 import tc.oc.pgm.util.material.Materials;
-import tc.oc.pgm.util.platform.Platform;
 
 /**
  * Derived from the names found in net.minecraft.server.CommandReplaceItem. If we ever implement
@@ -462,7 +461,7 @@ public abstract class Slot {
 
   public static class OffHand extends Equipment {
     static void init() {
-      offHand = Platform.isLegacy() ? Optional.empty() : Optional.of(new OffHand());
+      offHand = Optional.empty();
     }
 
     private static Optional<OffHand> offHand;

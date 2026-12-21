@@ -38,7 +38,6 @@ import tc.oc.pgm.tracker.info.SpleefInfo;
 import tc.oc.pgm.util.bukkit.EntityTypes;
 import tc.oc.pgm.util.material.Materials;
 import tc.oc.pgm.util.named.NameStyle;
-import tc.oc.pgm.util.platform.Platform;
 import tc.oc.pgm.util.text.MinecraftComponent;
 import tc.oc.pgm.util.text.TextTranslations;
 
@@ -215,11 +214,8 @@ public class DeathMessageBuilder {
     return false;
   }
 
-  private static final Set<EntityType> IGNORED_ENTITIES = ImmutableSet.of(
-      EntityTypes.COMPLEX_PART,
-      // Modern servers have a translation for the ender crystal
-      Platform.isModern() ? EntityTypes.UNKNOWN : EntityTypes.ENDER_CRYSTAL,
-      EntityTypes.UNKNOWN);
+  private static final Set<EntityType> IGNORED_ENTITIES =
+      ImmutableSet.of(EntityTypes.COMPLEX_PART, EntityTypes.ENDER_CRYSTAL, EntityTypes.UNKNOWN);
 
   boolean entity(EntityInfo entityInfo) {
     // Skip for entities that are weird and have no translations

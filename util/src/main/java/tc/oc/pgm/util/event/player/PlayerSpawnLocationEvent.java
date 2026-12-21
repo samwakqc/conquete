@@ -4,7 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jspecify.annotations.NullMarked;
-import tc.oc.pgm.util.platform.Platform;
 
 @NullMarked
 public class PlayerSpawnLocationEvent extends Event {
@@ -14,7 +13,7 @@ public class PlayerSpawnLocationEvent extends Event {
   private Location spawnLocation;
 
   public PlayerSpawnLocationEvent(final Location spawnLocation) {
-    super(Platform.isModern());
+    super(false);
     this.spawnLocation = spawnLocation.clone();
   }
 

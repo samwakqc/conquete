@@ -52,10 +52,8 @@ import tc.oc.pgm.teams.events.TeamRespawnsChangeEvent;
 import tc.oc.pgm.timelimit.TimeLimitCountdown;
 import tc.oc.pgm.timelimit.TimeLimitMatchModule;
 import tc.oc.pgm.util.TimeUtils;
-import tc.oc.pgm.util.bukkit.ViaUtils;
 import tc.oc.pgm.util.concurrent.RateLimiter;
 import tc.oc.pgm.util.event.player.PlayerLocaleChangeEvent;
-import tc.oc.pgm.util.platform.Platform;
 
 @ListenerScope(MatchScope.LOADED)
 public class SidebarMatchModule implements MatchModule, Listener {
@@ -95,14 +93,7 @@ public class SidebarMatchModule implements MatchModule, Listener {
   }
 
   private FastBoard addSidebar(MatchPlayer player) {
-    FastBoard sidebar = new FastBoard(player.getBukkit()) {
-      @Override
-      public boolean hasLinesMaxLength() {
-        return (Platform.isModern())
-            ? player.getProtocolVersion() < ViaUtils.VERSION_1_13
-            : super.hasLinesMaxLength();
-      }
-    };
+    FastBoard sidebar = new FastBoard(player.getBukkit());
     // Only render the title once, since it does not change during the match.
     sidebar.updateTitle(renderer.renderTitle(title, player));
 

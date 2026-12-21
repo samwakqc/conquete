@@ -151,11 +151,7 @@ public interface Sounds {
 
   static Sound sound(String legacyConstant, String modernConstant, float volume, float pitch) {
     // Sound.sound due to a compiler bug
-    return Sound.sound(
-        MISC_UTILS.getSoundKey(Platform.isModern() ? modernConstant : legacyConstant),
-        Sound.Source.MASTER,
-        volume,
-        pitch);
+    return Sound.sound(MISC_UTILS.getSoundKey(legacyConstant), Sound.Source.MASTER, volume, pitch);
   }
 
   static void play(Player player, Sound sound) {
