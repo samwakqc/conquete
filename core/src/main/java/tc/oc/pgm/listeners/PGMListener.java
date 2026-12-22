@@ -5,6 +5,7 @@ import static tc.oc.pgm.util.nms.PlayerUtils.PLAYER_UTILS;
 import java.util.Random;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -13,6 +14,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -192,6 +196,37 @@ public class PGMListener implements Listener {
     var world = quitter.getBukkit().getWorld();
     var location = quitter.getBukkit().getLocation();
     Slot.Player.forEach(quitter.getInventory(), (s, is) -> world.dropItemNaturally(location, is));
+  }
+
+  // Sword, bow or any armor piece - never droppable or removable once a participant has it.
+  private static boolean isLockedGear(ItemStack item) {
+    if (item == null) return false;
+    if (item.getType() == Material.BOW) return true;
+
+    String name = item.getType().name();
+    return name.endsWith("_SWORD")
+        || name.endsWith("_HELMET")
+        || name.endsWith("_CHESTPLATE")
+        || name.endsWith("_LEGGINGS")
+        || name.endsWith("_BOOTS");
+  }
+
+  @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+  public void preventGearDrop(final PlayerDropItemEvent event) {
+    if (!isLockedGear(event.getItemDrop().getItemStack())) return;
+
+    MatchPlayer player = mm.getPlayer(event.getPlayer());
+    if (player != null && player.isAlive()) event.setCancelled(true);
+  }
+
+  /** Can't unequip a worn armor piece - dragging, shift-clicking or number-swapping it out. */
+  @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+  public void preventArmorRemoval(final InventoryClickEvent event) {
+    if (event.getSlotType() != InventoryType.SlotType.ARMOR) return;
+    if (!(event.getWhoClicked() instanceof Player bukkit)) return;
+
+    MatchPlayer player = mm.getPlayer(bukkit);
+    if (player != null && player.isAlive()) event.setCancelled(true);
   }
 
   /** Prevent teleporting outside the border */
