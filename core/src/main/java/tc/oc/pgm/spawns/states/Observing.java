@@ -68,10 +68,13 @@ public class Observing extends State {
 
     if (reset) {
       if (HostInfo.isWaiting(player.getMatch())) {
-        // Waiting for the host to pick a map and /start - no compass/edit wand, but team
-        // selection (PickerMatchModule, via this same event) still applies normally. Only
-        // the host also gets the map-picker book; everyone else gets nothing extra.
-        player.getMatch().callEvent(new ObserverKitApplyEvent(player));
+        // Waiting for the host to pick a map and /start - no compass/edit wand/other PGM
+        // items. Still on the "lop" placeholder (no real teams yet): give nothing besides
+        // the host's book. Once the real map is cycled to, team selection (PickerMatchModule,
+        // via this same event) kicks in normally.
+        if (!"lop".equals(player.getMatch().getMap().getBaseId())) {
+          player.getMatch().callEvent(new ObserverKitApplyEvent(player));
+        }
 
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));

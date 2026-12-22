@@ -28,6 +28,7 @@ import tc.oc.pgm.api.match.MatchManager;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.player.ParticipantState;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.spawns.events.ObserverKitApplyEvent;
 import tc.oc.pgm.tnt.TNTMatchModule;
 import tc.oc.pgm.tracker.Trackers;
@@ -181,6 +182,9 @@ public class AntiGriefListener implements Listener {
     if (event.getPlayer().getParty() == null) return;
     if (!event.getPlayer().getParty().isObserving()
         || !event.getPlayer().getBukkit().hasPermission(Permissions.DEFUSE)) return;
+    // The host is op'd, which grants every permission by default - don't hand out mod
+    // tools just because of that while waiting for the host to pick a map and /start.
+    if (HostInfo.isWaiting(event.getPlayer().getMatch())) return;
 
     ItemStack shears = new ItemStack(DEFUSE_ITEM);
 
