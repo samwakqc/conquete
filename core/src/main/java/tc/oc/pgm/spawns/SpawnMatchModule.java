@@ -243,8 +243,12 @@ public class SpawnMatchModule implements MatchModule, Listener, Tickable {
   public void onPartyChange(final PlayerChangePartyEvent event) {
     MatchPlayer player = event.getPlayer();
     if (event.getOldParty() == null) {
-      // Join match
-      var newState = event.getNewParty().isParticipating()
+      // Join match - same isRunning() guard Observing#onEvent(PlayerChangePartyEvent) already
+      // applies to every later party switch; without it here too, a player's very first party
+      // assignment (HostTeams.assign's default "Aucune", or a lobby pick straight to Red/Blue)
+      // would go straight to Joining - a real spawn-waiting state with its own titles/messages -
+      // while still just sitting in the host lobby, never having run /start.
+      var newState = event.getNewParty().isParticipating() && event.getMatch().isRunning()
           ? new Joining(player, getJoinPenalty(event), false)
           : new Observing(player, true, true);
       event.addHandler(() -> enterState(player, newState));

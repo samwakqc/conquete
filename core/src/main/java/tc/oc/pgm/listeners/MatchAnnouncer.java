@@ -30,6 +30,7 @@ import tc.oc.pgm.api.match.event.MatchStartEvent;
 import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.events.PlayerJoinMatchEvent;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.teams.Team;
 import tc.oc.pgm.util.LegacyFormatUtils;
 import tc.oc.pgm.util.bukkit.Sounds;
@@ -43,7 +44,14 @@ public class MatchAnnouncer implements Listener {
     final Match match = event.getMatch();
     match
         .getExecutor(MatchScope.LOADED)
-        .scheduleWithFixedDelay(() -> sendCurrentlyPlaying(match), 0, 5, TimeUnit.MINUTES);
+        .scheduleWithFixedDelay(
+            () -> {
+              // No "X playing on [map]" spam while the host hasn't even picked a real map yet.
+              if (!HostInfo.isWaiting(match)) sendCurrentlyPlaying(match);
+            },
+            0,
+            5,
+            TimeUnit.MINUTES);
   }
 
   @EventHandler(priority = EventPriority.MONITOR)
@@ -125,6 +133,10 @@ public class MatchAnnouncer implements Listener {
     List<Component> extraLines = event.getExtraLines();
 
     player.clearTitle();
+
+    // HostTeams.assign fires this same event on every side pick (and the default "Aucune" one
+    // on every reset), not just a real join - no map-welcome chat spam from that while waiting.
+    if (HostInfo.isWaiting(match)) return;
 
     // Bukkit assumes a player's locale is "en_US" before it receives a player's setting packet.
     // Thus, we delay sending this prominent message, so it is more likely its in the right locale.

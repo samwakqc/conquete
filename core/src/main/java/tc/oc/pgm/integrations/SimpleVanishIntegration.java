@@ -33,6 +33,7 @@ import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.player.event.PlayerVanishEvent;
 import tc.oc.pgm.events.PlayerJoinMatchEvent;
+import tc.oc.pgm.host.HostInfo;
 
 public class SimpleVanishIntegration implements VanishIntegration, Listener {
 
@@ -184,6 +185,10 @@ public class SimpleVanishIntegration implements VanishIntegration, Listener {
   @EventHandler(priority = EventPriority.MONITOR)
   public void checkMatchPlayer(PlayerJoinMatchEvent event) {
     MatchPlayer player = event.getPlayer();
+    // HostTeams.assign fires this on every side pick (and the default "Aucune" one on every
+    // reset) just for the tablist grouping - never let that auto-unvanish a vanished staffer.
+    if (HostInfo.isWaiting(event.getMatch())) return;
+
     // Player is joining to a team so broadcast join
     if (event.getNewParty() instanceof Competitor && isVanished(player.getId())) {
       setVanished(player, false, true);
