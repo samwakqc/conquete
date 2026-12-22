@@ -49,6 +49,7 @@ import tc.oc.pgm.db.CacheDatastore;
 import tc.oc.pgm.db.SQLDatastore;
 import tc.oc.pgm.db.SqlUsernameResolver;
 import tc.oc.pgm.integrations.SimpleVanishIntegration;
+import tc.oc.pgm.host.HostMatchEndListener;
 import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.listeners.AntiGriefListener;
 import tc.oc.pgm.listeners.InitialMatchLoader;
@@ -407,6 +408,9 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
 
   private void registerListeners() {
     Platform.MANIFEST.onEnable(this);
+    // Used to force stragglers back to the lobby once a host-claimed match's idle timeout
+    // expires - see HostMatchEndListener.
+    getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
     registerEvents(new PlayerBlockListener());
     registerEvents(new PlayerMoveListener());
@@ -427,6 +431,7 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
     registerEvents(new JoinLeaveAnnouncer(matchManager));
     registerEvents(chatManager);
     registerEvents(new MapPickerListener());
+    registerEvents(new HostMatchEndListener());
 
     registerEvents(new InitialMatchLoader(this, matchManager));
   }

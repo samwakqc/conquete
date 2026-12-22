@@ -15,6 +15,7 @@ import tc.oc.pgm.api.match.event.MatchFinishEvent;
 import tc.oc.pgm.events.ListenerScope;
 import tc.oc.pgm.events.PlayerLeaveMatchEvent;
 import tc.oc.pgm.events.PlayerPartyChangeEvent;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.restart.RestartManager;
 
 @ListenerScope(MatchScope.LOADED)
@@ -59,6 +60,9 @@ public class CycleMatchModule implements MatchModule, Listener {
   public void onMatchEnd(MatchFinishEvent event) {
     final Match match = event.getMatch();
     mapOrder.matchEnded(match);
+
+    // Host-claimed servers never auto-cycle to a random next map - the host decides.
+    if (HostInfo.getHost() != null) return;
 
     if (!RestartManager.isQueued()) {
       Duration duration = mapOrder.getCycleTime(match);
