@@ -1,5 +1,6 @@
 package tc.oc.pgm.command;
 
+import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.translatable;
 import static tc.oc.pgm.util.player.PlayerComponent.player;
 
@@ -11,6 +12,8 @@ import org.incendo.cloud.annotations.Permission;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.HostRestartService;
 import tc.oc.pgm.restart.CancelRestartEvent;
 import tc.oc.pgm.restart.RestartManager;
 import tc.oc.pgm.start.StartMatchModule;
@@ -25,6 +28,18 @@ public final class CancelCommand {
   @CommandDescription("Cancels all countdowns")
   @Permission(Permissions.STOP)
   public void cancel(CommandSender sender, Audience audience, Match match) {
+    if (HostInfo.getHost() != null) {
+      // On a host-controlled server, /cancel isn't "stop this one countdown" - it's the panic
+      // button that resets everything back to a fresh, unclaimed server instead.
+      ChatManager.broadcastAdminMessage(
+          text("Redemarrage du serveur...", NamedTextColor.RED)
+              .append(text(" (demande par ", NamedTextColor.GRAY))
+              .append(player(sender, NameStyle.FANCY))
+              .append(text(")", NamedTextColor.GRAY)));
+      HostRestartService.restart();
+      return;
+    }
+
     if (RestartManager.isQueued()) {
       match.callEvent(new CancelRestartEvent());
       audience.sendMessage(translatable("admin.cancelRestart.restartUnqueued", NamedTextColor.RED));
