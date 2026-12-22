@@ -28,8 +28,8 @@ public class AuthorTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
-    if (HostInfo.isWaiting(match)) {
-      // Waiting on the host - these two rows show who picked which side instead of authors.
+    if (HostInfo.isInLobby()) {
+      // Still in the lobby - these two rows show who picked which side instead of authors.
       HostSide side = authorIdx == 0 ? HostSide.RED : HostSide.BLUE;
       NamedTextColor color = side == HostSide.RED ? NamedTextColor.RED : NamedTextColor.BLUE;
       String names = HostInfo.getSides().entrySet().stream()

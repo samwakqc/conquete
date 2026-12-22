@@ -97,6 +97,13 @@ public class Observing extends State {
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
         }
+      } else if (HostInfo.getHost() != null && HostInfo.getSide(bukkit.getName()) != null) {
+        // Mid-match reconnect: PGM already dropped them from their team on disconnect (see
+        // PGMListener#dropItemsOnQuit's PlayerLeavePartyEvent) - put them straight back on it
+        // instead of leaving them a plain observer. HostTeams.assign's setParty fires a
+        // PlayerChangePartyEvent, which this state's own onEvent(PlayerChangePartyEvent) above
+        // already turns into a Joining transition since the match is running by now.
+        lockInCarriedOverTeam(player, bukkit);
       } else {
         // Give basic observer items
         player.getInventory().setItem(0, ObsTools.getTeleportTool(bukkit));

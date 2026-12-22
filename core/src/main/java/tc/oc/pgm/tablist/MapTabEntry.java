@@ -28,7 +28,7 @@ public class MapTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
-    if (HostInfo.isWaiting(match)) {
+    if (HostInfo.isInLobby()) {
       return text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
           .append(text(" | ", NamedTextColor.GRAY))
           .append(text("Host", NamedTextColor.LIGHT_PURPLE));

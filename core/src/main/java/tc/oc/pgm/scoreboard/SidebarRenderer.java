@@ -62,7 +62,9 @@ class SidebarRenderer {
   }
 
   private boolean isHostWaiting() {
-    return HostInfo.isWaiting(match);
+    // Only while actually in the fake lobby - once /start cycles to the real map, show its
+    // real scoreboard right away, even for the couple seconds before the match actually begins.
+    return HostInfo.isInLobby();
   }
 
   public Component renderTitle() {

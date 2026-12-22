@@ -23,7 +23,7 @@ public class FreeForAllTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
-    if (HostInfo.isWaiting(match)) return empty();
+    if (HostInfo.isInLobby()) return empty();
 
     return text()
         .append(text(match.getParticipants().size(), NamedTextColor.WHITE))

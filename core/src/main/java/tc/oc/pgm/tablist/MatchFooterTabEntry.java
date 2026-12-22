@@ -71,7 +71,7 @@ public class MatchFooterTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
-    if (HostInfo.isWaiting(match)) return hostFooter();
+    if (HostInfo.isInLobby()) return hostFooter();
 
     TextComponent.Builder content = text();
 
