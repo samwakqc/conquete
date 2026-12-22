@@ -6,6 +6,7 @@ import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.HostTabList;
 
 /** Set over RCON by the Velocity host-network proxy when it claims/releases this server. */
 public final class HostCommand {
@@ -22,5 +23,6 @@ public final class HostCommand {
   @Permission(Permissions.START)
   public void clearHost() {
     HostInfo.clearHost();
+    HostTabList.clear();
   }
 }

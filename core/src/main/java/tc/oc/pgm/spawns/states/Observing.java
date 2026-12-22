@@ -17,7 +17,10 @@ import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.events.PlayerChangePartyEvent;
 import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.HostSide;
+import tc.oc.pgm.host.HostTabList;
 import tc.oc.pgm.host.MapPickerListener;
+import tc.oc.pgm.host.TeamPickerListener;
 import tc.oc.pgm.spawns.ObsTools;
 import tc.oc.pgm.spawns.Spawn;
 import tc.oc.pgm.spawns.SpawnMatchModule;
@@ -74,20 +77,22 @@ public class Observing extends State {
     if (reset) {
       if (HostInfo.isWaiting(player.getMatch())) {
         // Waiting for the host to pick a map and /start - no compass/edit wand/other PGM
-        // items anywhere in this phase.
-        if ("lop".equals(player.getMatch().getMap().getBaseId())) {
-          // Still on the placeholder: this is where teams get picked, via team selection
-          // (PickerMatchModule, through this same event).
-          player.getMatch().callEvent(new ObserverKitApplyEvent(player));
+        // items anywhere in this phase. The host lobby is a standalone system, not a real PGM
+        // match with real teams - nothing here comes from ObserverKitApplyEvent/PickerMatchModule.
+        if (HostInfo.isInLobby()) {
+          // Still in the lobby: this is where sides get picked, via the host lobby's own item.
+          player.getInventory().setItem(TeamPickerListener.TEAM_SLOT, TeamPickerListener.createItem(bukkit));
         } else {
-          // Real map loaded - the team picked back on "lop" carries over and gets locked in
-          // right away; nothing left to pick here, so no kit at all.
+          // Real map loaded - the side picked back in the lobby carries over and gets locked
+          // in right away; nothing left to pick here, so no kit at all.
           lockInCarriedOverTeam(player, bukkit);
         }
 
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
         }
+
+        HostTabList.refresh();
       } else {
         // Give basic observer items
         player.getInventory().setItem(0, ObsTools.getTeleportTool(bukkit));
@@ -118,8 +123,8 @@ public class Observing extends State {
   // Forcing the party here, synchronously, re-enters the player's own state machine while it's
   // still mid-transition into this state - so defer it a tick instead.
   private static void lockInCarriedOverTeam(MatchPlayer player, org.bukkit.entity.Player bukkit) {
-    String teamName = HostInfo.getPendingTeam(bukkit.getName());
-    if (teamName == null) return;
+    HostSide side = HostInfo.getSide(bukkit.getName());
+    if (side == null) return;
 
     Match match = player.getMatch();
     Bukkit.getScheduler().runTask(PGM.get(), () -> {
@@ -128,7 +133,7 @@ public class Observing extends State {
       if (mp == null || tmm == null) return;
 
       for (Team team : tmm.getTeams()) {
-        if (team.getNameLegacy().equalsIgnoreCase(teamName)) {
+        if (team.getNameLegacy().equalsIgnoreCase(side.getDisplayName())) {
           match.setParty(mp, team);
           break;
         }

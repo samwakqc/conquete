@@ -52,6 +52,7 @@ import tc.oc.pgm.integrations.SimpleVanishIntegration;
 import tc.oc.pgm.host.HostCommandGate;
 import tc.oc.pgm.host.HostMatchEndListener;
 import tc.oc.pgm.host.MapPickerListener;
+import tc.oc.pgm.host.TeamPickerListener;
 import tc.oc.pgm.listeners.AntiGriefListener;
 import tc.oc.pgm.listeners.InitialMatchLoader;
 import tc.oc.pgm.listeners.JoinLeaveAnnouncer;
@@ -432,6 +433,7 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
     registerEvents(new JoinLeaveAnnouncer(matchManager));
     registerEvents(chatManager);
     registerEvents(new MapPickerListener());
+    registerEvents(new TeamPickerListener());
     registerEvents(new HostMatchEndListener());
     registerEvents(new HostCommandGate());
 

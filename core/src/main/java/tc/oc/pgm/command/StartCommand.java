@@ -16,10 +16,10 @@ import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
-import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.channels.ChatManager;
 import tc.oc.pgm.cycle.CycleMatchModule;
 import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.HostTabList;
 import tc.oc.pgm.start.StartCountdown;
 import tc.oc.pgm.start.StartMatchModule;
 import tc.oc.pgm.start.UnreadyReason;
@@ -43,9 +43,10 @@ public final class StartCommand {
     }
 
     if (HostInfo.isWaiting(match)) {
-      if ("lop".equals(match.getMap().getBaseId())) {
-        // First /start while still on the placeholder: load the host's pending pick instead
-        // of starting anything - the host runs /start again once teams look good.
+      if (HostInfo.isInLobby()) {
+        // First /start while still in the host lobby: load the host's pending pick instead
+        // of starting anything - the host runs /start again once teams look good. Side picks
+        // already live in HostInfo (the lobby's own team state), nothing to snapshot here.
         MapInfo pending = HostInfo.getPendingMap();
         if (pending == null) {
           audience.sendWarning(
@@ -53,12 +54,7 @@ public final class StartCommand {
           return;
         }
 
-        // Snapshot who picked which team on "lop" so it carries over onto the real map -
-        // teams are locked in by the time it loads, no re-picking there.
-        for (MatchPlayer mp : match.getParticipants()) {
-          HostInfo.recordPendingTeam(mp.getBukkit().getName(), mp.getParty().getNameLegacy());
-        }
-
+        HostInfo.exitLobby();
         PGM.get().getMapOrder().setNextMap(pending);
         match.needModule(CycleMatchModule.class).cycleNow();
         audience.sendWarning(text(
@@ -87,6 +83,7 @@ public final class StartCommand {
 
     match.getCountdown().cancelAll(StartCountdown.class);
     start.forceStartCountdown(START_DURATION, null);
+    if (HostInfo.getHost() != null) HostTabList.clear();
     ChatManager.broadcastAdminMessage(translatable(
         "admin.start.announce",
         player(sender, NameStyle.FANCY),
