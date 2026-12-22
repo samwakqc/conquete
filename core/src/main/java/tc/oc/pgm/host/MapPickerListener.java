@@ -54,7 +54,7 @@ public class MapPickerListener implements Listener {
     if (item == null || item.getType() != Material.BOOK) return;
 
     Player player = event.getPlayer();
-    if (!player.getName().equals(HostInfo.getHost())) return;
+    if (!player.getName().equals(HostInfo.getHost()) || !HostInfo.isInLobby()) return;
 
     event.setCancelled(true);
     openModeMenu(player);
@@ -123,10 +123,13 @@ public class MapPickerListener implements Listener {
     if (event.getInventory().getHolder() instanceof MapPickerHolder holder) {
       event.setCancelled(true);
       MapInfo map = holder.getMap(event.getRawSlot());
-      if (map == null) return;
 
       Player player = (Player) event.getWhoClicked();
       player.closeInventory();
+
+      // /start may have already cycled to the real map in the moment between opening this
+      // menu and clicking - don't let a stale click set a new pending map after that.
+      if (map == null || !HostInfo.isInLobby()) return;
 
       HostInfo.setPendingMap(map);
       Audience.get(player)

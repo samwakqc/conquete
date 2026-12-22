@@ -86,17 +86,19 @@ public class Observing extends State {
           HostSide side = HostInfo.getSide(bukkit.getName());
           HostTeams.assign(
               player.getMatch(), player, side == null ? HostTeams.NONE_TEAM_NAME : side.getDisplayName());
+
+          if (bukkit.getName().equals(HostInfo.getHost())) {
+            player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
+          }
         } else {
           // Real map loaded - the side picked back in the lobby carries over and gets locked
-          // in right away; nothing left to pick here.
+          // in right away; nothing left to pick here, and the host's book goes with the lobby
+          // (/start already committed to this map, no picking a different one anymore).
           lockInCarriedOverTeam(player, bukkit);
+          player.getInventory().setItem(MapPickerListener.BOOK_SLOT, null);
         }
 
         player.getMatch().callEvent(new ObserverKitApplyEvent(player));
-
-        if (bukkit.getName().equals(HostInfo.getHost())) {
-          player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
-        }
       } else if (HostInfo.getHost() != null && HostInfo.getSide(bukkit.getName()) != null) {
         // Mid-match reconnect: PGM already dropped them from their team on disconnect (see
         // PGMListener#dropItemsOnQuit's PlayerLeavePartyEvent) - put them straight back on it
