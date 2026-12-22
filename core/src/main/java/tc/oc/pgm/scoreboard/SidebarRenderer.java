@@ -68,7 +68,7 @@ class SidebarRenderer {
   public Component renderTitle() {
     if (isHostWaiting()) {
       return text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
-          .append(text(" \u2502 ", NamedTextColor.GRAY))
+          .append(text(" \u2503 ", NamedTextColor.GRAY))
           .append(text("Host", NamedTextColor.LIGHT_PURPLE));
     }
 
