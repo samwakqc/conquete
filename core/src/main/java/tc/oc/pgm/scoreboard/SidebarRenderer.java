@@ -52,9 +52,9 @@ class SidebarRenderer {
     this.smm = smm;
   }
 
-  /** Solid-looking divider line, built from strikethrough-decorated spaces. */
+  /** Dashed divider line, same style used by the lobby plugin's scoreboard. */
   private static Component divider() {
-    return text("              ").decorate(TextDecoration.STRIKETHROUGH).color(NamedTextColor.GRAY);
+    return text("-".repeat(MAX_LENGTH), NamedTextColor.GRAY);
   }
 
   private boolean isHostWaiting() {
