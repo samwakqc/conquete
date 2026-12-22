@@ -16,6 +16,7 @@ import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.channels.ChatManager;
 import tc.oc.pgm.cycle.CycleMatchModule;
 import tc.oc.pgm.host.HostInfo;
@@ -50,6 +51,12 @@ public final class StartCommand {
           audience.sendWarning(
               text("Choisis une carte avec le livre avant de faire /start.", NamedTextColor.RED));
           return;
+        }
+
+        // Snapshot who picked which team on "lop" so it carries over onto the real map -
+        // teams are locked in by the time it loads, no re-picking there.
+        for (MatchPlayer mp : match.getParticipants()) {
+          HostInfo.recordPendingTeam(mp.getBukkit().getName(), mp.getParty().getNameLegacy());
         }
 
         PGM.get().getMapOrder().setNextMap(pending);

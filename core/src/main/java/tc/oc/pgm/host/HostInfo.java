@@ -1,5 +1,7 @@
 package tc.oc.pgm.host;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
@@ -19,6 +21,11 @@ public final class HostInfo {
   // happens on the first /start) - shown on the scoreboard as "Map:" / "Mode de jeu:".
   private static volatile @Nullable MapInfo pendingMap;
 
+  // Team each player picked while still on the "lop" placeholder (username -> team display
+  // name, e.g. "Red"/"Blue") - snapshotted on the first /start and carried over onto the real
+  // map, so teams are already locked in by the time it loads.
+  private static final Map<String, String> pendingTeams = new ConcurrentHashMap<>();
+
   private HostInfo() {}
 
   public static void setHost(String name) {
@@ -28,6 +35,7 @@ public final class HostInfo {
   public static void clearHost() {
     host = null;
     pendingMap = null;
+    pendingTeams.clear();
   }
 
   public static @Nullable String getHost() {
@@ -40,6 +48,14 @@ public final class HostInfo {
 
   public static @Nullable MapInfo getPendingMap() {
     return pendingMap;
+  }
+
+  public static void recordPendingTeam(String username, String teamName) {
+    pendingTeams.put(username, teamName);
+  }
+
+  public static @Nullable String getPendingTeam(String username) {
+    return pendingTeams.get(username);
   }
 
   /**
