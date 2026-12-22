@@ -34,13 +34,18 @@ public class TeamPickerListener implements Listener {
 
   private static final String TITLE = "Choisir une équipe";
 
+  // Not LEATHER_HELMET/CHAINMAIL_HELMET/LEATHER_BOOTS - PickerMatchModule's own generic
+  // right-click handler matches on those materials alone (any display name), which would
+  // auto-join this player into the match the moment they open this menu.
+  private static final Material ITEM_MATERIAL = Material.IRON_HELMET;
+
   public static ItemStack createItem(Player player) {
     HostSide current = HostInfo.getSide(player.getName());
     String label = current == null ? "Choisir une Équipe" : "Équipe: " + current.getDisplayName();
     NamedTextColor color = current == null ? NamedTextColor.WHITE : toAdventure(current);
 
     return new ItemBuilder()
-        .material(Material.LEATHER_HELMET)
+        .material(ITEM_MATERIAL)
         .name(player, text(label, color, TextDecoration.BOLD))
         .build();
   }

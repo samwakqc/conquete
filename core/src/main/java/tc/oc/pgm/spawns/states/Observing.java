@@ -76,17 +76,21 @@ public class Observing extends State {
 
     if (reset) {
       if (HostInfo.isWaiting(player.getMatch())) {
-        // Waiting for the host to pick a map and /start - no compass/edit wand/other PGM
-        // items anywhere in this phase. The host lobby is a standalone system, not a real PGM
-        // match with real teams - nothing here comes from ObserverKitApplyEvent/PickerMatchModule.
+        // Waiting for the host to pick a map and /start - no compass/edit wand. The host lobby
+        // is a standalone system, not a real PGM match with real teams: team picking never goes
+        // through PickerMatchModule here. Still fire ObserverKitApplyEvent for the generic
+        // observer settings tool (diamond) - PickerMatchModule/AntiGriefListener both already
+        // self-guard against HostInfo.isWaiting, so this can't leak their own items back in.
         if (HostInfo.isInLobby()) {
           // Still in the lobby: this is where sides get picked, via the host lobby's own item.
           player.getInventory().setItem(TeamPickerListener.TEAM_SLOT, TeamPickerListener.createItem(bukkit));
         } else {
           // Real map loaded - the side picked back in the lobby carries over and gets locked
-          // in right away; nothing left to pick here, so no kit at all.
+          // in right away; nothing left to pick here.
           lockInCarriedOverTeam(player, bukkit);
         }
+
+        player.getMatch().callEvent(new ObserverKitApplyEvent(player));
 
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));

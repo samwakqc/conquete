@@ -279,6 +279,11 @@ public class PickerMatchModule implements MatchModule, Listener {
   }
 
   public void refreshKit(final MatchPlayer player) {
+    // The host lobby owns this player's hotbar entirely while waiting on the host - never
+    // let this module (triggered independently of ObserverKitApplyEvent, e.g. by a locale
+    // change on join) overwrite its items.
+    if (player != null && tc.oc.pgm.host.HostInfo.isWaiting(match)) return;
+
     if (canUse(player)) {
       match.getLogger().fine("Giving kit to " + player);
 
