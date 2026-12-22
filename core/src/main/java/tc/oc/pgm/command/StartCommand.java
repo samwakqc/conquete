@@ -83,7 +83,7 @@ public final class StartCommand {
 
     match.getCountdown().cancelAll(StartCountdown.class);
     start.forceStartCountdown(START_DURATION, null);
-    if (HostInfo.getHost() != null) HostTabList.clear();
+    if (HostInfo.getHost() != null) HostTabList.invalidate(match);
     ChatManager.broadcastAdminMessage(translatable(
         "admin.start.announce",
         player(sender, NameStyle.FANCY),

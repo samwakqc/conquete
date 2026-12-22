@@ -1,65 +1,34 @@
 package tc.oc.pgm.host;
 
-import static net.kyori.adventure.text.Component.text;
-
-import java.util.Map;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import tc.oc.pgm.util.Audience;
+import tc.oc.pgm.api.PGM;
+import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.tablist.MatchTabManager;
+import tc.oc.pgm.util.tablist.DynamicTabEntry;
+import tc.oc.pgm.util.tablist.TabEntry;
 
 /**
- * Header/footer branding for the host lobby, listing who picked which side. Deliberately stays
- * away from Bukkit's Scoreboard/Team system for this - {@code ScoreboardMatchModule} already
- * manages that per-party for nametag visibility, and putting these same player entries on a
- * second team there would just fight it over who owns their nametag color.
+ * PGM's own tablist renderer ({@code MatchTabManager}) repaints the header/footer/player-count
+ * rows on almost every match event anyway - fighting it with a separate header/footer call
+ * always lost that race. Instead, {@code MapTabEntry}/{@code AuthorTabEntry}/{@code
+ * MatchFooterTabEntry}/{@code FreeForAllTabEntry} each render host-lobby content directly when
+ * {@link HostInfo#isWaiting} is true. This just forces an immediate repaint of those rows right
+ * when the host is claimed/released, instead of waiting for some unrelated event to mark them
+ * dirty.
  */
 public final class HostTabList {
 
   private HostTabList() {}
 
-  public static void refresh() {
-    if (HostInfo.getHost() == null) return;
+  public static void invalidate(Match match) {
+    MatchTabManager manager = PGM.get().getMatchTabManager();
+    if (manager == null) return;
 
-    Component header = text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
-        .append(text(" | ", NamedTextColor.GRAY))
-        .append(text("Host", NamedTextColor.LIGHT_PURPLE));
-    Component footer = buildFooter();
+    manager.getMapEntry(match).invalidate();
+    manager.getFooterEntry(match).invalidate();
+    manager.getFreeForAllEntry(match).invalidate();
 
-    for (Player player : Bukkit.getOnlinePlayers()) {
-      Audience.get(player).sendPlayerListHeaderAndFooter(header, footer);
-    }
-  }
-
-  private static Component buildFooter() {
-    Map<String, HostSide> sides = HostInfo.getSides();
-
-    String red = joinNames(sides, HostSide.RED);
-    String blue = joinNames(sides, HostSide.BLUE);
-
-    return text("Rouge: ", NamedTextColor.RED)
-        .append(text(red, NamedTextColor.WHITE))
-        .append(text("\n"))
-        .append(text("Bleu: ", NamedTextColor.BLUE))
-        .append(text(blue, NamedTextColor.WHITE))
-        .append(text("\n"))
-        .append(text("octc.fr", NamedTextColor.DARK_AQUA));
-  }
-
-  private static String joinNames(Map<String, HostSide> sides, HostSide side) {
-    String names = sides.entrySet().stream()
-        .filter(e -> e.getValue() == side)
-        .map(Map.Entry::getKey)
-        .reduce((a, b) -> a + ", " + b)
-        .orElse("");
-    return names.isEmpty() ? "-" : names;
-  }
-
-  public static void clear() {
-    for (Player player : Bukkit.getOnlinePlayers()) {
-      Audience.get(player).sendPlayerListHeaderAndFooter(Component.empty(), Component.empty());
+    for (TabEntry entry : manager.getHeaderEntries(match)) {
+      if (entry instanceof DynamicTabEntry dynamic) dynamic.invalidate();
     }
   }
 }

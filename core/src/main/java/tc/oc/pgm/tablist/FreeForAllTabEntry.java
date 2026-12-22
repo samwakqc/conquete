@@ -1,5 +1,6 @@
 package tc.oc.pgm.tablist;
 
+import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.space;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.translatable;
@@ -8,6 +9,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.TabView;
 
@@ -21,6 +23,8 @@ public class FreeForAllTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
+    if (HostInfo.isWaiting(match)) return empty();
+
     return text()
         .append(text(match.getParticipants().size(), NamedTextColor.WHITE))
         .append(text("/", NamedTextColor.DARK_GRAY))

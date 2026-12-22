@@ -18,7 +18,6 @@ import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.events.PlayerChangePartyEvent;
 import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.host.HostSide;
-import tc.oc.pgm.host.HostTabList;
 import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.host.TeamPickerListener;
 import tc.oc.pgm.spawns.ObsTools;
@@ -95,8 +94,6 @@ public class Observing extends State {
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
         }
-
-        HostTabList.refresh();
       } else {
         // Give basic observer items
         player.getInventory().setItem(0, ObsTools.getTeleportTool(bukkit));

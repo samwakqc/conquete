@@ -57,7 +57,7 @@ public class TeamPickerListener implements Listener {
   @EventHandler
   public void onInteract(PlayerInteractEvent event) {
     ItemStack item = event.getItem();
-    if (item == null || item.getType() != Material.LEATHER_HELMET) return;
+    if (item == null || item.getType() != ITEM_MATERIAL) return;
 
     Player player = event.getPlayer();
     if (!HostInfo.isInLobby()) return;
@@ -119,7 +119,8 @@ public class TeamPickerListener implements Listener {
         .sendMessage(text("Équipe choisie : ", NamedTextColor.GRAY)
             .append(text(side.getDisplayName(), toAdventure(side))));
 
-    HostTabList.refresh();
+    tc.oc.pgm.api.match.Match match = tc.oc.pgm.api.PGM.get().getMatchManager().getMatch(player);
+    if (match != null) HostTabList.invalidate(match);
   }
 
   private static class HostTeamPickerHolder implements org.bukkit.inventory.InventoryHolder {

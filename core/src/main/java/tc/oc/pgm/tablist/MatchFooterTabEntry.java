@@ -18,6 +18,7 @@ import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.stats.StatsMatchModule;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.TabView;
@@ -70,6 +71,8 @@ public class MatchFooterTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
+    if (HostInfo.isWaiting(match)) return text("octc.fr", NamedTextColor.DARK_AQUA);
+
     TextComponent.Builder content = text();
 
     MatchPlayer viewer = match.getPlayer(view.getViewer());
