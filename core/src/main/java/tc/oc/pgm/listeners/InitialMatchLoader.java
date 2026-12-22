@@ -50,7 +50,9 @@ public class InitialMatchLoader implements Listener {
       // If the server is suspended, need to release so match can be created
       NMS_HACKS.resumeServer();
       try {
-        mm.createMatch(null).get();
+        // Always boot into the "lop" placeholder, never a random/configured map - nothing
+        // plays until a host claims this server and picks a mode/map with /start.
+        mm.createMatch("lop").get();
         if (mm.getMatches().hasNext()) HandlerList.unregisterAll(this);
       } catch (InterruptedException | ExecutionException e) {
         e.printStackTrace();

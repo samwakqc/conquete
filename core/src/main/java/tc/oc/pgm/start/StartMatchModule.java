@@ -30,6 +30,7 @@ import tc.oc.pgm.countdowns.SingleCountdownContext;
 import tc.oc.pgm.events.ListenerScope;
 import tc.oc.pgm.events.PlayerJoinMatchEvent;
 import tc.oc.pgm.events.PlayerLeaveMatchEvent;
+import tc.oc.pgm.host.HostInfo;
 
 @ListenerScope(MatchScope.LOADED)
 public class StartMatchModule implements MatchModule, Listener {
@@ -91,6 +92,8 @@ public class StartMatchModule implements MatchModule, Listener {
 
   /** If true, the match start countdown will automatically start when conditions allow it */
   public boolean isAutoStart() {
+    // Nothing starts on its own while waiting for the host to pick a mode/map - only /start.
+    if (HostInfo.isWaiting(match)) return false;
     return autoStart;
   }
 

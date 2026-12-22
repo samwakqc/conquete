@@ -9,7 +9,6 @@ import static tc.oc.pgm.util.text.TextException.exception;
 import java.time.Duration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
-import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
@@ -25,15 +24,13 @@ import tc.oc.pgm.util.named.NameStyle;
 
 public final class StartCommand {
 
-  @Command("start|begin [duration]")
+  // /start always counts down 30 seconds - no custom duration, uniform everywhere.
+  private static final Duration START_DURATION = Duration.ofSeconds(30);
+
+  @Command("start|begin")
   @CommandDescription("Start the match")
   @Permission(Permissions.START)
-  public void start(
-      Audience audience,
-      CommandSender sender,
-      Match match,
-      StartMatchModule start,
-      @Argument("duration") Duration duration) {
+  public void start(Audience audience, CommandSender sender, Match match, StartMatchModule start) {
     if (match.isRunning()) {
       throw exception("admin.start.matchRunning");
     } else if (match.isFinished()) {
@@ -55,10 +52,10 @@ public final class StartCommand {
     }
 
     match.getCountdown().cancelAll(StartCountdown.class);
-    start.forceStartCountdown(duration, null);
+    start.forceStartCountdown(START_DURATION, null);
     ChatManager.broadcastAdminMessage(translatable(
         "admin.start.announce",
         player(sender, NameStyle.FANCY),
-        duration(duration, NamedTextColor.AQUA)));
+        duration(START_DURATION, NamedTextColor.AQUA)));
   }
 }

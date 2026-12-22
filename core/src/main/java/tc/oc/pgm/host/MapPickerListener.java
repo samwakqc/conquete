@@ -5,6 +5,8 @@ import static net.kyori.adventure.text.Component.text;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -14,9 +16,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import tc.oc.pgm.api.PGM;
+import tc.oc.pgm.api.map.Gamemode;
 import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.cycle.CycleMatchModule;
@@ -25,21 +26,23 @@ import tc.oc.pgm.util.named.MapNameStyle;
 
 /**
  * The book a freshly-claimed host gets instead of the normal observer kit: right-clicking it
- * opens a GUI of every loaded map, and picking one sets it as the next map and cycles to it
- * immediately (same effect as {@code /cycle <map>}), leaving the match in the usual
- * waiting-to-start state for {@code /start}.
+ * opens a two-step GUI - first the gamemode (KOTH, KOTF or CTF), then a map within that mode -
+ * and picking a map sets it as the next map and cycles to it immediately (same effect as {@code
+ * /cycle <map>}), leaving the match in the usual waiting-to-start state for {@code /start}.
  */
 public class MapPickerListener implements Listener {
 
   // Hotbar slot 5 as players count it (1-indexed) - raw inventory index 4.
   public static final int BOOK_SLOT = 4;
 
+  // Only these modes are ever playable here - everything else is filtered out.
+  private static final List<Gamemode> MODES =
+      List.of(Gamemode.KING_OF_THE_HILL, Gamemode.KING_OF_THE_FLAG, Gamemode.CAPTURE_THE_FLAG);
+
   public static ItemStack createBook(Player player) {
     return new ItemBuilder()
         .material(Material.BOOK)
-        .name(
-            player,
-            text("Choisir la carte", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+        .name(player, text("Choisir la carte", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
         .build();
   }
 
@@ -52,20 +55,42 @@ public class MapPickerListener implements Listener {
     if (!player.getName().equals(HostInfo.getHost())) return;
 
     event.setCancelled(true);
-    openMenu(player);
+    openModeMenu(player);
   }
 
-  private void openMenu(Player player) {
+  private void openModeMenu(Player player) {
+    ModePickerHolder holder = new ModePickerHolder(MODES);
+    Inventory inventory = Bukkit.createInventory(holder, 9, "Choisir le mode");
+    holder.setInventory(inventory);
+
+    for (int slot = 0; slot < MODES.size(); slot++) {
+      Gamemode mode = MODES.get(slot);
+      inventory.setItem(
+          slot,
+          new ItemBuilder()
+              .material(Material.NETHER_STAR)
+              .name(
+                  player,
+                  text(mode.getFullName(), NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+              .build());
+    }
+
+    player.openInventory(inventory);
+  }
+
+  private void openMapMenu(Player player, Gamemode mode) {
     List<MapInfo> maps = new ArrayList<>();
     Iterator<MapInfo> it = PGM.get().getMapLibrary().getMaps();
     while (it.hasNext() && maps.size() < 54) {
-      maps.add(it.next());
+      MapInfo map = it.next();
+      if (map.getGamemodes().contains(mode)) maps.add(map);
     }
     maps.sort((a, b) -> a.getNormalizedName().compareTo(b.getNormalizedName()));
 
     int rows = Math.max(1, (int) Math.ceil(maps.size() / 9.0));
     MapPickerHolder holder = new MapPickerHolder(maps);
-    Inventory inventory = Bukkit.createInventory(holder, rows * 9, "Choisir la carte");
+    Inventory inventory =
+        Bukkit.createInventory(holder, rows * 9, "Choisir la carte - " + mode.getFullName());
     holder.setInventory(inventory);
 
     for (int slot = 0; slot < maps.size(); slot++) {
@@ -84,19 +109,27 @@ public class MapPickerListener implements Listener {
 
   @EventHandler
   public void onClick(InventoryClickEvent event) {
-    if (!(event.getInventory().getHolder() instanceof MapPickerHolder holder)) return;
-    event.setCancelled(true);
+    if (event.getInventory().getHolder() instanceof ModePickerHolder holder) {
+      event.setCancelled(true);
+      Gamemode mode = holder.getMode(event.getRawSlot());
+      if (mode == null) return;
+      openMapMenu((Player) event.getWhoClicked(), mode);
+      return;
+    }
 
-    MapInfo map = holder.getMap(event.getRawSlot());
-    if (map == null) return;
+    if (event.getInventory().getHolder() instanceof MapPickerHolder holder) {
+      event.setCancelled(true);
+      MapInfo map = holder.getMap(event.getRawSlot());
+      if (map == null) return;
 
-    Player player = (Player) event.getWhoClicked();
-    player.closeInventory();
+      Player player = (Player) event.getWhoClicked();
+      player.closeInventory();
 
-    Match match = PGM.get().getMatchManager().getMatch(player);
-    if (match == null) return;
+      Match match = PGM.get().getMatchManager().getMatch(player);
+      if (match == null) return;
 
-    PGM.get().getMapOrder().setNextMap(map);
-    match.needModule(CycleMatchModule.class).cycleNow();
+      PGM.get().getMapOrder().setNextMap(map);
+      match.needModule(CycleMatchModule.class).cycleNow();
+    }
   }
 }

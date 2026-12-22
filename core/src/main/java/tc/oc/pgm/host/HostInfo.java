@@ -2,6 +2,7 @@ package tc.oc.pgm.host;
 
 import org.jspecify.annotations.Nullable;
 import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.api.match.MatchPhase;
 
 /**
  * Tracks which player is currently "hosting" this server, set over RCON when the Velocity
@@ -27,8 +28,13 @@ public final class HostInfo {
     return host;
   }
 
-  /** True while this server is claimed and waiting for its host to pick a map and /start. */
+  /**
+   * True while this server is claimed and the host hasn't run {@code /start} yet - normal PGM
+   * behavior (auto-start, etc.) is suspended during this phase. The instant {@code /start} queues
+   * the countdown (phase moves to {@link MatchPhase#STARTING}), this flips false and PGM resumes
+   * its usual flow for the rest of that match.
+   */
   public static boolean isWaiting(Match match) {
-    return host != null && !match.isRunning() && !match.isFinished();
+    return host != null && match.getPhase() == MatchPhase.IDLE;
   }
 }
