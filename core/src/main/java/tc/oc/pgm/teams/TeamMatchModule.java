@@ -582,6 +582,11 @@ public class TeamMatchModule implements MatchModule, Listener, JoinHandler {
   public void onPartyChange(PlayerPartyChangeEvent event) {
     MatchPlayer player = event.getPlayer();
 
+    // The host lobby moves players between its own Red/Blue/Aucune teams purely for the
+    // tablist grouping (HostTeams.assign) - not a real pick, and TeamPickerListener already
+    // sends its own confirmation message for the ones that are.
+    if (tc.oc.pgm.host.HostInfo.isWaiting(match)) return;
+
     if (event.getNewParty() instanceof Team
         || (event.getNewParty() instanceof ObserverParty && event.getOldParty() != null)) {
       Component joinMsg = translatable("join.ok.team", event.getNewParty().getName());
