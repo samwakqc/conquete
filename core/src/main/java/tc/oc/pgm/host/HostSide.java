@@ -8,8 +8,8 @@ import org.bukkit.Color;
  * installed map uses, so a pick here carries straight over onto the real map's real teams.
  */
 public enum HostSide {
-  RED("Red", ChatColor.RED, Color.RED),
-  BLUE("Blue", ChatColor.BLUE, Color.BLUE);
+  RED("Red", ChatColor.RED, Color.fromRGB(170, 0, 0)),
+  BLUE("Blue", ChatColor.BLUE, Color.fromRGB(0, 0, 170));
 
   private final String displayName;
   private final ChatColor chatColor;
