@@ -36,6 +36,7 @@ import tc.oc.pgm.command.CycleCommand;
 import tc.oc.pgm.command.FinishCommand;
 import tc.oc.pgm.command.FreeForAllCommand;
 import tc.oc.pgm.command.HostCommand;
+import tc.oc.pgm.host.HostCommandGate;
 import tc.oc.pgm.command.InventoryCommand;
 import tc.oc.pgm.command.JoinCommand;
 import tc.oc.pgm.command.ListCommand;
@@ -108,6 +109,8 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
 
   // Commands
   protected void registerCommands() {
+    manager.registerCommandPreProcessor(new HostCommandGate());
+
     register(new ActionCommand());
     register(new AdminCommand());
     register(new CancelCommand());

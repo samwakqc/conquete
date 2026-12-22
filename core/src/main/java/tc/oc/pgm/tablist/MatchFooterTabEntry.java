@@ -19,6 +19,7 @@ import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
 import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.HostSide;
 import tc.oc.pgm.stats.StatsMatchModule;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.TabView;
@@ -71,7 +72,7 @@ public class MatchFooterTabEntry extends DynamicTabEntry {
 
   @Override
   public Component getContent(TabView view) {
-    if (HostInfo.isWaiting(match)) return text("octc.fr", NamedTextColor.DARK_AQUA);
+    if (HostInfo.isWaiting(match)) return hostFooter();
 
     TextComponent.Builder content = text();
 
@@ -110,5 +111,24 @@ public class MatchFooterTabEntry extends DynamicTabEntry {
     }
 
     return content.colorIfAbsent(NamedTextColor.DARK_GRAY).build();
+  }
+
+  private Component hostFooter() {
+    return text("Rouge: ", NamedTextColor.RED)
+        .append(text(rosterOf(HostSide.RED), NamedTextColor.WHITE))
+        .append(newline())
+        .append(text("Bleu: ", NamedTextColor.BLUE))
+        .append(text(rosterOf(HostSide.BLUE), NamedTextColor.WHITE))
+        .append(newline())
+        .append(text("octc.fr", NamedTextColor.DARK_AQUA));
+  }
+
+  private static String rosterOf(HostSide side) {
+    String names = HostInfo.getSides().entrySet().stream()
+        .filter(e -> e.getValue() == side)
+        .map(java.util.Map.Entry::getKey)
+        .reduce((a, b) -> a + ", " + b)
+        .orElse("");
+    return names.isEmpty() ? "-" : names;
   }
 }
