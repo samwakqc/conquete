@@ -89,8 +89,9 @@ public class MapPickerListener implements Listener {
 
     int rows = Math.max(1, (int) Math.ceil(maps.size() / 9.0));
     MapPickerHolder holder = new MapPickerHolder(maps);
+    // 1.8 inventory titles are capped at 32 characters - stick to the acronym.
     Inventory inventory =
-        Bukkit.createInventory(holder, rows * 9, "Choisir la carte - " + mode.getFullName());
+        Bukkit.createInventory(holder, rows * 9, "Carte - " + mode.getAcronym());
     holder.setInventory(inventory);
 
     for (int slot = 0; slot < maps.size(); slot++) {
