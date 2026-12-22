@@ -84,18 +84,15 @@ public class SidebarMatchModule implements MatchModule, Listener {
 
   private final Match match;
   private final SidebarRenderer renderer;
-  private final Component title;
 
   public SidebarMatchModule(Match match) {
     this.match = match;
     this.renderer = new SidebarRenderer(match, this);
-    this.title = renderer.renderTitle();
   }
 
   private FastBoard addSidebar(MatchPlayer player) {
     FastBoard sidebar = new FastBoard(player.getBukkit());
-    // Only render the title once, since it does not change during the match.
-    sidebar.updateTitle(renderer.renderTitle(title, player));
+    sidebar.updateTitle(renderer.renderTitle(renderer.renderTitle(), player));
 
     sidebars.put(player.getId(), sidebar);
     return sidebar;
@@ -271,12 +268,14 @@ public class SidebarMatchModule implements MatchModule, Listener {
   }
 
   private void renderSidebar() {
+    Component title = renderer.renderTitle();
     Map<Party, List<Component>> cache = new HashMap<>();
 
     for (MatchPlayer player : this.match.getPlayers()) {
       FastBoard sidebar = this.sidebars.get(player.getId());
       if (sidebar == null) continue;
 
+      sidebar.updateTitle(renderer.renderTitle(title, player));
       List<Component> rows = cache.computeIfAbsent(player.getParty(), renderer::renderSidebar);
       sidebar.updateLines(Collections2.transform(rows, r -> renderer.renderRow(r, player)));
     }

@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.jspecify.annotations.Nullable;
 import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.map.Gamemode;
@@ -29,6 +30,7 @@ import tc.oc.pgm.blitz.BlitzMatchModule;
 import tc.oc.pgm.ffa.Tribute;
 import tc.oc.pgm.goals.Goal;
 import tc.oc.pgm.goals.ProximityGoal;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.teams.Team;
 import tc.oc.pgm.util.StringUtils;
 import tc.oc.pgm.util.named.NameStyle;
@@ -50,7 +52,22 @@ class SidebarRenderer {
     this.smm = smm;
   }
 
+  /** Solid-looking divider line, built from strikethrough-decorated spaces. */
+  private static Component divider() {
+    return text("              ").decorate(TextDecoration.STRIKETHROUGH).color(NamedTextColor.GRAY);
+  }
+
+  private boolean isHostWaiting() {
+    return HostInfo.getHost() != null && !match.isRunning() && !match.isFinished();
+  }
+
   public Component renderTitle() {
+    if (isHostWaiting()) {
+      return text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
+          .append(text(" | ", NamedTextColor.GRAY))
+          .append(text("Host", NamedTextColor.LIGHT_PURPLE));
+    }
+
     final MapInfo map = match.getMap();
     final Component header = PGM.get().getConfiguration().getMatchHeader();
     if (header != null) {
@@ -111,6 +128,17 @@ class SidebarRenderer {
   }
 
   public List<Component> renderSidebar(final Party party) {
+    if (isHostWaiting()) {
+      return List.of(
+          divider(),
+          text("Hosteur: ", NamedTextColor.WHITE)
+              .append(text(HostInfo.getHost(), NamedTextColor.AQUA)),
+          text("Joueurs: ", NamedTextColor.WHITE)
+              .append(text(match.getPlayers().size(), NamedTextColor.AQUA)),
+          divider(),
+          text("octc.fr", NamedTextColor.DARK_AQUA));
+    }
+
     RenderContext context = new RenderContext(match, party);
 
     // Scores/Blitz
