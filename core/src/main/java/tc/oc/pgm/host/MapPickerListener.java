@@ -31,7 +31,8 @@ import tc.oc.pgm.util.named.MapNameStyle;
  */
 public class MapPickerListener implements Listener {
 
-  public static final int BOOK_SLOT = 5;
+  // Hotbar slot 5 as players count it (1-indexed) - raw inventory index 4.
+  public static final int BOOK_SLOT = 4;
 
   public static ItemStack createBook(Player player) {
     return new ItemBuilder()

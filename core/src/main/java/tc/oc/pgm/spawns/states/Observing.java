@@ -68,8 +68,11 @@ public class Observing extends State {
 
     if (reset) {
       if (HostInfo.isWaiting(player.getMatch())) {
-        // Waiting for the host to pick a map and /start - no observer tools, just the
-        // book the host uses to pick one. Other players get nothing.
+        // Waiting for the host to pick a map and /start - no compass/edit wand, but team
+        // selection (PickerMatchModule, via this same event) still applies normally. Only
+        // the host also gets the map-picker book; everyone else gets nothing extra.
+        player.getMatch().callEvent(new ObserverKitApplyEvent(player));
+
         if (bukkit.getName().equals(HostInfo.getHost())) {
           player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
         }

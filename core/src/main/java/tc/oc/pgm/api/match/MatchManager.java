@@ -5,6 +5,7 @@ import java.util.Iterator;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import tc.oc.pgm.api.match.factory.MatchFactory;
@@ -52,8 +53,8 @@ public interface MatchManager extends MatchPlayerResolver {
   /**
    * Get the {@link Match} for the specified {@link CommandSender}.
    *
-   * <p>If the {@link CommandSender} is a {@link ConsoleCommandSender}, then the first {@link Match}
-   * is returned.
+   * <p>If the {@link CommandSender} is a {@link ConsoleCommandSender} or a {@link
+   * RemoteConsoleCommandSender} (RCON), then the first {@link Match} is returned.
    *
    * @param sender The {@link CommandSender} to lookup.
    * @return The {@link Match} or {@code null} if not found.
@@ -61,7 +62,9 @@ public interface MatchManager extends MatchPlayerResolver {
   @Nullable
   default Match getMatch(@Nullable CommandSender sender) {
     if (sender instanceof Entity) return getMatch((Entity) sender);
-    if (sender instanceof ConsoleCommandSender) return Iterators.getNext(getMatches(), null);
+    if (sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender) {
+      return Iterators.getNext(getMatches(), null);
+    }
     return null;
   }
 }
