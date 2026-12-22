@@ -667,6 +667,10 @@ public class PickerMatchModule implements MatchModule, Listener {
         this.getTeamSizeDescription(team.getPlayers().size(), team.getMaxPlayers());
     List<String> lore = Lists.newArrayList(capacityMessage);
 
+    for (MatchPlayer member : team.getPlayers()) {
+      lore.add(ChatColor.GRAY + "- " + member.getBukkit().getName());
+    }
+
     JoinResult result = jmm.queryJoin(player, JoinRequest.fromPlayer(player, team));
     if (result instanceof JoinResultOption) {
       switch ((JoinResultOption) result) {
