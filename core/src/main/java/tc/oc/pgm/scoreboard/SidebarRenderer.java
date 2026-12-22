@@ -52,9 +52,13 @@ class SidebarRenderer {
     this.smm = smm;
   }
 
-  /** Dashed divider line, same style used by the lobby plugin's scoreboard. */
+  /**
+   * Solid divider line: dashes decorated with strikethrough render as one continuous bar instead
+   * of separate hyphen marks.
+   */
   private static Component divider() {
-    return text("-".repeat(MAX_LENGTH), NamedTextColor.GRAY);
+    return text("-".repeat(MAX_LENGTH), NamedTextColor.GRAY)
+        .decorate(TextDecoration.STRIKETHROUGH);
   }
 
   private boolean isHostWaiting() {
@@ -64,7 +68,7 @@ class SidebarRenderer {
   public Component renderTitle() {
     if (isHostWaiting()) {
       return text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
-          .append(text(" | ", NamedTextColor.GRAY))
+          .append(text(" \u2502 ", NamedTextColor.GRAY))
           .append(text("Host", NamedTextColor.LIGHT_PURPLE));
     }
 
