@@ -34,8 +34,8 @@ import tc.oc.pgm.util.named.MapNameStyle;
  */
 public class MapPickerListener implements Listener {
 
-  // Hotbar slot 5 as players count it (1-indexed) - raw inventory index 4.
-  public static final int BOOK_SLOT = 4;
+  // Hotbar slot 6 as players count it (1-indexed) - raw inventory index 5.
+  public static final int BOOK_SLOT = 5;
 
   // Only these modes are ever playable here - everything else is filtered out.
   private static final List<Gamemode> MODES =

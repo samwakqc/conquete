@@ -52,6 +52,7 @@ public interface Permissions {
       PermissionDefault.TRUE,
       new ImmutableMap.Builder<String, Boolean>()
           .put(JOIN, true)
+          .put(JOIN_CHOOSE, true)
           .put(LEAVE, true)
           .put(VIEW_INVENTORY, true)
           .build());
@@ -62,7 +63,6 @@ public interface Permissions {
       new ImmutableMap.Builder<String, Boolean>()
           .putAll(DEFAULT.getChildren())
           .put(DEFAULT.getName(), true)
-          .put(JOIN_CHOOSE, true)
           .put(JOIN_FULL, true)
           .put(EXTRA_VOTE, true)
           .build());

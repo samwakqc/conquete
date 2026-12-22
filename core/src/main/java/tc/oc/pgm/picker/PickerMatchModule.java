@@ -92,7 +92,8 @@ public class PickerMatchModule implements MatchModule, Listener {
   }
 
   private static final String OPEN_BUTTON_PREFIX = ChatColor.GREEN + ChatColor.BOLD.toString();
-  private static final int OPEN_BUTTON_SLOT = 2;
+  // Hotbar slot 4 as players count it (1-indexed) - raw inventory index 3.
+  private static final int OPEN_BUTTON_SLOT = 3;
 
   private static final int LORE_WIDTH_PIXELS = 120;
   private static final int WIDTH = 9; // Inventory width in slots (for readability)
