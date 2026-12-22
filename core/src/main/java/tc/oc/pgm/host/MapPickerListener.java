@@ -19,16 +19,16 @@ import org.bukkit.inventory.ItemStack;
 import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.map.Gamemode;
 import tc.oc.pgm.api.map.MapInfo;
-import tc.oc.pgm.api.match.Match;
-import tc.oc.pgm.cycle.CycleMatchModule;
+import tc.oc.pgm.util.Audience;
 import tc.oc.pgm.util.inventory.ItemBuilder;
 import tc.oc.pgm.util.named.MapNameStyle;
 
 /**
  * The book a freshly-claimed host gets instead of the normal observer kit: right-clicking it
- * opens a two-step GUI - first the gamemode (KOTH, KOTF or CTF), then a map within that mode -
- * and picking a map sets it as the next map and cycles to it immediately (same effect as {@code
- * /cycle <map>}), leaving the match in the usual waiting-to-start state for {@code /start}.
+ * opens a two-step GUI - first the gamemode (KOTH, KOTF or CTF), then a map within that mode.
+ * Picking a map only records it as pending (shown on the scoreboard as "Map:" / "Mode de jeu:")
+ * - it isn't actually cycled to until the host runs {@code /start}, so re-picking doesn't spam
+ * map loads.
  */
 public class MapPickerListener implements Listener {
 
@@ -126,11 +126,11 @@ public class MapPickerListener implements Listener {
       Player player = (Player) event.getWhoClicked();
       player.closeInventory();
 
-      Match match = PGM.get().getMatchManager().getMatch(player);
-      if (match == null) return;
-
-      PGM.get().getMapOrder().setNextMap(map);
-      match.needModule(CycleMatchModule.class).cycleNow();
+      HostInfo.setPendingMap(map);
+      Audience.get(player)
+          .sendMessage(text("Carte choisie : ", NamedTextColor.GRAY)
+              .append(map.getStyledName(MapNameStyle.COLOR))
+              .append(text(" - fais /start pour la charger.", NamedTextColor.GRAY)));
     }
   }
 }

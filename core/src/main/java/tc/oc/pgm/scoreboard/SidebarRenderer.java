@@ -133,6 +133,13 @@ class SidebarRenderer {
 
   public List<Component> renderSidebar(final Party party) {
     if (isHostWaiting()) {
+      final MapInfo pending = HostInfo.getPendingMap();
+      final String mapName = pending == null ? "Aucune" : pending.getName();
+      final String modeName =
+          pending == null || pending.getGamemodes().isEmpty()
+              ? "Aucun"
+              : pending.getGamemodes().iterator().next().getFullName();
+
       return List.of(
           divider(),
           empty(),
@@ -140,6 +147,8 @@ class SidebarRenderer {
               .append(text(HostInfo.getHost(), NamedTextColor.AQUA)),
           text("Joueurs: ", NamedTextColor.WHITE)
               .append(text(match.getPlayers().size(), NamedTextColor.AQUA)),
+          text("Map: ", NamedTextColor.WHITE).append(text(mapName, NamedTextColor.AQUA)),
+          text("Mode de jeu: ", NamedTextColor.WHITE).append(text(modeName, NamedTextColor.AQUA)),
           empty(),
           text("octc.fr", NamedTextColor.DARK_AQUA),
           divider());

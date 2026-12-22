@@ -12,13 +12,17 @@ import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
+import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.Permissions;
+import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.cycle.CycleMatchModule;
 import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.start.StartCountdown;
 import tc.oc.pgm.start.StartMatchModule;
 import tc.oc.pgm.start.UnreadyReason;
+import tc.oc.pgm.teams.TeamMatchModule;
 import tc.oc.pgm.util.Audience;
 import tc.oc.pgm.util.named.NameStyle;
 
@@ -37,10 +41,33 @@ public final class StartCommand {
       throw exception("admin.start.matchFinished");
     }
 
-    if (HostInfo.isWaiting(match) && "lop".equals(match.getMap().getBaseId())) {
-      audience.sendWarning(
-          text("Choisis une carte avec le livre avant de faire /start.", NamedTextColor.RED));
-      return;
+    if (HostInfo.isWaiting(match)) {
+      if ("lop".equals(match.getMap().getBaseId())) {
+        // First /start while still on the placeholder: load the host's pending pick instead
+        // of starting anything - the host runs /start again once teams look good.
+        MapInfo pending = HostInfo.getPendingMap();
+        if (pending == null) {
+          audience.sendWarning(
+              text("Choisis une carte avec le livre avant de faire /start.", NamedTextColor.RED));
+          return;
+        }
+
+        PGM.get().getMapOrder().setNextMap(pending);
+        match.needModule(CycleMatchModule.class).cycleNow();
+        audience.sendWarning(text(
+            "Carte chargée. Laisse les joueurs choisir leur équipe, puis refais /start.",
+            NamedTextColor.AQUA));
+        return;
+      }
+
+      if (match.getParticipants().isEmpty()) {
+        audience.sendWarning(text(
+            "Au moins 1 joueur doit faire partie d'une équipe avant de démarrer.",
+            NamedTextColor.RED));
+        return;
+      }
+
+      match.needModule(TeamMatchModule.class).balanceTeams();
     }
 
     if (!start.canStart(true)) {

@@ -1,6 +1,7 @@
 package tc.oc.pgm.host;
 
 import org.jspecify.annotations.Nullable;
+import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.api.match.MatchPhase;
 
@@ -14,6 +15,10 @@ public final class HostInfo {
 
   private static volatile @Nullable String host;
 
+  // The map the host picked from the book, before it's actually cycled to (that only
+  // happens on the first /start) - shown on the scoreboard as "Map:" / "Mode de jeu:".
+  private static volatile @Nullable MapInfo pendingMap;
+
   private HostInfo() {}
 
   public static void setHost(String name) {
@@ -22,10 +27,19 @@ public final class HostInfo {
 
   public static void clearHost() {
     host = null;
+    pendingMap = null;
   }
 
   public static @Nullable String getHost() {
     return host;
+  }
+
+  public static void setPendingMap(@Nullable MapInfo map) {
+    pendingMap = map;
+  }
+
+  public static @Nullable MapInfo getPendingMap() {
+    return pendingMap;
   }
 
   /**
