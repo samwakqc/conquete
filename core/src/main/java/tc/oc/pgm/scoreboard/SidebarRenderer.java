@@ -145,8 +145,6 @@ class SidebarRenderer {
           empty(),
           text("Hosteur: ", NamedTextColor.WHITE)
               .append(text(HostInfo.getHost(), NamedTextColor.AQUA)),
-          text("Joueurs: ", NamedTextColor.WHITE)
-              .append(text(match.getPlayers().size(), NamedTextColor.AQUA)),
           text("Map: ", NamedTextColor.WHITE).append(text(mapName, NamedTextColor.AQUA)),
           text("Mode de jeu: ", NamedTextColor.WHITE).append(text(modeName, NamedTextColor.AQUA)),
           empty(),
