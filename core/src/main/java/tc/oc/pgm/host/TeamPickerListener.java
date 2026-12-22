@@ -119,8 +119,12 @@ public class TeamPickerListener implements Listener {
         .sendMessage(text("Équipe choisie : ", NamedTextColor.GRAY)
             .append(text(side.getDisplayName(), toAdventure(side))));
 
-    tc.oc.pgm.api.match.Match match = tc.oc.pgm.api.PGM.get().getMatchManager().getMatch(player);
-    if (match != null) HostTabList.invalidate(match);
+    tc.oc.pgm.api.player.MatchPlayer matchPlayer =
+        tc.oc.pgm.api.PGM.get().getMatchManager().getPlayer(player);
+    if (matchPlayer != null) {
+      HostTeams.assign(matchPlayer.getMatch(), matchPlayer, side.getDisplayName());
+      HostTabList.invalidate(matchPlayer.getMatch());
+    }
   }
 
   private static class HostTeamPickerHolder implements org.bukkit.inventory.InventoryHolder {

@@ -49,6 +49,7 @@ import tc.oc.pgm.db.CacheDatastore;
 import tc.oc.pgm.db.SQLDatastore;
 import tc.oc.pgm.db.SqlUsernameResolver;
 import tc.oc.pgm.integrations.SimpleVanishIntegration;
+import tc.oc.pgm.host.HostAutoStartListener;
 import tc.oc.pgm.host.HostMatchEndListener;
 import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.host.TeamPickerListener;
@@ -434,6 +435,7 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
     registerEvents(new MapPickerListener());
     registerEvents(new TeamPickerListener());
     registerEvents(new HostMatchEndListener());
+    registerEvents(new HostAutoStartListener());
 
     registerEvents(new InitialMatchLoader(this, matchManager));
   }

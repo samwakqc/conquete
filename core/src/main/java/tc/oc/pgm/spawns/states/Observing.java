@@ -1,6 +1,5 @@
 package tc.oc.pgm.spawns.states;
 
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -10,22 +9,19 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import tc.oc.pgm.api.PGM;
-import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.api.match.event.MatchStartEvent;
 import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.events.PlayerChangePartyEvent;
 import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.host.HostSide;
+import tc.oc.pgm.host.HostTeams;
 import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.host.TeamPickerListener;
 import tc.oc.pgm.spawns.ObsTools;
 import tc.oc.pgm.spawns.Spawn;
 import tc.oc.pgm.spawns.SpawnMatchModule;
 import tc.oc.pgm.spawns.events.ObserverKitApplyEvent;
-import tc.oc.pgm.teams.Team;
-import tc.oc.pgm.teams.TeamMatchModule;
 import tc.oc.pgm.util.block.BlockVectors;
 import tc.oc.pgm.util.material.Materials;
 
@@ -83,6 +79,13 @@ public class Observing extends State {
         if (HostInfo.isInLobby()) {
           // Still in the lobby: this is where sides get picked, via the host lobby's own item.
           player.getInventory().setItem(TeamPickerListener.TEAM_SLOT, TeamPickerListener.createItem(bukkit));
+
+          // Put them on lop's own Red/Blue/Aucune team (purely so the native tablist's
+          // per-team grid shows them under the right column) - Aucune by default until they
+          // pick a side.
+          HostSide side = HostInfo.getSide(bukkit.getName());
+          HostTeams.assign(
+              player.getMatch(), player, side == null ? HostTeams.NONE_TEAM_NAME : side.getDisplayName());
         } else {
           // Real map loaded - the side picked back in the lobby carries over and gets locked
           // in right away; nothing left to pick here.
@@ -121,25 +124,11 @@ public class Observing extends State {
     }
   }
 
-  // Forcing the party here, synchronously, re-enters the player's own state machine while it's
-  // still mid-transition into this state - so defer it a tick instead.
   private static void lockInCarriedOverTeam(MatchPlayer player, org.bukkit.entity.Player bukkit) {
     HostSide side = HostInfo.getSide(bukkit.getName());
     if (side == null) return;
 
-    Match match = player.getMatch();
-    Bukkit.getScheduler().runTask(PGM.get(), () -> {
-      MatchPlayer mp = match.getPlayer(bukkit);
-      TeamMatchModule tmm = match.getModule(TeamMatchModule.class);
-      if (mp == null || tmm == null) return;
-
-      for (Team team : tmm.getTeams()) {
-        if (team.getNameLegacy().equalsIgnoreCase(side.getDisplayName())) {
-          match.setParty(mp, team);
-          break;
-        }
-      }
-    });
+    HostTeams.assign(player.getMatch(), player, side.getDisplayName());
   }
 
   @Override

@@ -7,6 +7,7 @@ import static tc.oc.pgm.util.text.TemporalComponent.duration;
 import static tc.oc.pgm.util.text.TextException.exception;
 
 import java.time.Duration;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
@@ -54,12 +55,18 @@ public final class StartCommand {
           return;
         }
 
+        if (HostInfo.getSides().isEmpty()) {
+          audience.sendWarning(text(
+              "Au moins 1 joueur doit choisir une équipe avant de démarrer.", NamedTextColor.RED));
+          return;
+        }
+
         HostInfo.exitLobby();
+        HostInfo.markPendingAutoStart();
         PGM.get().getMapOrder().setNextMap(pending);
         match.needModule(CycleMatchModule.class).cycleNow();
-        audience.sendWarning(text(
-            "Carte chargée. Laisse les joueurs choisir leur équipe, puis refais /start.",
-            NamedTextColor.AQUA));
+        audience.sendWarning(
+            text("Carte chargée, la partie démarre avec les équipes choisies.", NamedTextColor.AQUA));
         return;
       }
 
@@ -73,6 +80,12 @@ public final class StartCommand {
       match.needModule(TeamMatchModule.class).balanceTeams();
     }
 
+    beginMatch(audience, match, start, player(sender, NameStyle.FANCY));
+  }
+
+  /** Shared by the manual command and {@code HostAutoStartListener}'s one-shot auto-start. */
+  public static void beginMatch(
+      Audience audience, Match match, StartMatchModule start, Component starterName) {
     if (!start.canStart(true)) {
       audience.sendWarning(translatable("admin.start.unknownState"));
       for (UnreadyReason reason : start.getUnreadyReasons(true)) {
@@ -85,8 +98,6 @@ public final class StartCommand {
     start.forceStartCountdown(START_DURATION, null);
     if (HostInfo.getHost() != null) HostTabList.invalidate(match);
     ChatManager.broadcastAdminMessage(translatable(
-        "admin.start.announce",
-        player(sender, NameStyle.FANCY),
-        duration(START_DURATION, NamedTextColor.AQUA)));
+        "admin.start.announce", starterName, duration(START_DURATION, NamedTextColor.AQUA)));
   }
 }

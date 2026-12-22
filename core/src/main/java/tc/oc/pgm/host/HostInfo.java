@@ -35,6 +35,11 @@ public final class HostInfo {
   // teams once /start cycles to it.
   private static final Map<String, HostSide> sides = new ConcurrentHashMap<>();
 
+  // Set right when the lobby-exiting /start cycles to the real map, consumed once that map
+  // finishes loading - tells HostAutoStartListener this is the one load it should lock in the
+  // carried-over teams and begin the match for, instead of waiting on a second /start.
+  private static volatile boolean pendingAutoStart;
+
   private HostInfo() {}
 
   public static void setHost(String name) {
@@ -42,6 +47,7 @@ public final class HostInfo {
     inLobby = true;
     pendingMap = null;
     sides.clear();
+    pendingAutoStart = false;
   }
 
   public static void clearHost() {
@@ -49,6 +55,7 @@ public final class HostInfo {
     inLobby = false;
     pendingMap = null;
     sides.clear();
+    pendingAutoStart = false;
   }
 
   public static @Nullable String getHost() {
@@ -82,6 +89,17 @@ public final class HostInfo {
 
   public static Map<String, HostSide> getSides() {
     return Map.copyOf(sides);
+  }
+
+  public static void markPendingAutoStart() {
+    pendingAutoStart = true;
+  }
+
+  /** Returns whether an auto-start was pending, and clears the flag either way. */
+  public static boolean consumePendingAutoStart() {
+    boolean was = pendingAutoStart;
+    pendingAutoStart = false;
+    return was;
   }
 
   /**
