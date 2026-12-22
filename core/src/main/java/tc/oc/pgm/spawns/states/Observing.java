@@ -13,6 +13,8 @@ import tc.oc.pgm.api.match.event.MatchStartEvent;
 import tc.oc.pgm.api.party.Competitor;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.events.PlayerChangePartyEvent;
+import tc.oc.pgm.host.HostInfo;
+import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.spawns.ObsTools;
 import tc.oc.pgm.spawns.Spawn;
 import tc.oc.pgm.spawns.SpawnMatchModule;
@@ -65,18 +67,26 @@ public class Observing extends State {
     }
 
     if (reset) {
-      // Give basic observer items
-      player.getInventory().setItem(0, ObsTools.getTeleportTool(bukkit));
+      if (HostInfo.isWaiting(player.getMatch())) {
+        // Waiting for the host to pick a map and /start - no observer tools, just the
+        // book the host uses to pick one. Other players get nothing.
+        if (bukkit.getName().equals(HostInfo.getHost())) {
+          player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
+        }
+      } else {
+        // Give basic observer items
+        player.getInventory().setItem(0, ObsTools.getTeleportTool(bukkit));
 
-      if (ObsTools.canUseEditWand(bukkit)) {
-        player.getInventory().setItem(1, ObsTools.getEditWand(bukkit));
+        if (ObsTools.canUseEditWand(bukkit)) {
+          player.getInventory().setItem(1, ObsTools.getEditWand(bukkit));
+        }
+
+        // Let other modules give observer items
+        player.getMatch().callEvent(new ObserverKitApplyEvent(player));
+
+        // Apply observer spawn kit, if there is one
+        spawn.applyKit(player);
       }
-
-      // Let other modules give observer items
-      player.getMatch().callEvent(new ObserverKitApplyEvent(player));
-
-      // Apply observer spawn kit, if there is one
-      spawn.applyKit(player);
     }
 
     player.getBukkit().updateInventory();

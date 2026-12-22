@@ -49,6 +49,7 @@ import tc.oc.pgm.db.CacheDatastore;
 import tc.oc.pgm.db.SQLDatastore;
 import tc.oc.pgm.db.SqlUsernameResolver;
 import tc.oc.pgm.integrations.SimpleVanishIntegration;
+import tc.oc.pgm.host.MapPickerListener;
 import tc.oc.pgm.listeners.AntiGriefListener;
 import tc.oc.pgm.listeners.InitialMatchLoader;
 import tc.oc.pgm.listeners.JoinLeaveAnnouncer;
@@ -425,6 +426,7 @@ public class PGMPlugin extends JavaPlugin implements PGM, Listener {
     registerEvents(new ServerPingDataListener(matchManager, mapOrder, getLogger()));
     registerEvents(new JoinLeaveAnnouncer(matchManager));
     registerEvents(chatManager);
+    registerEvents(new MapPickerListener());
 
     registerEvents(new InitialMatchLoader(this, matchManager));
   }

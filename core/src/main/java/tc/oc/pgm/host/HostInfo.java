@@ -1,6 +1,7 @@
 package tc.oc.pgm.host;
 
 import org.jspecify.annotations.Nullable;
+import tc.oc.pgm.api.match.Match;
 
 /**
  * Tracks which player is currently "hosting" this server, set over RCON when the Velocity
@@ -24,5 +25,10 @@ public final class HostInfo {
 
   public static @Nullable String getHost() {
     return host;
+  }
+
+  /** True while this server is claimed and waiting for its host to pick a map and /start. */
+  public static boolean isWaiting(Match match) {
+    return host != null && !match.isRunning() && !match.isFinished();
   }
 }

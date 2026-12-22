@@ -1,5 +1,6 @@
 package tc.oc.pgm.command;
 
+import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.translatable;
 import static tc.oc.pgm.util.player.PlayerComponent.player;
 import static tc.oc.pgm.util.text.TemporalComponent.duration;
@@ -15,6 +16,7 @@ import org.incendo.cloud.annotations.Permission;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.start.StartCountdown;
 import tc.oc.pgm.start.StartMatchModule;
 import tc.oc.pgm.start.UnreadyReason;
@@ -36,6 +38,12 @@ public final class StartCommand {
       throw exception("admin.start.matchRunning");
     } else if (match.isFinished()) {
       throw exception("admin.start.matchFinished");
+    }
+
+    if (HostInfo.isWaiting(match) && "lop".equals(match.getMap().getBaseId())) {
+      audience.sendWarning(
+          text("Choisis une carte avec le livre avant de faire /start.", NamedTextColor.RED));
+      return;
     }
 
     if (!start.canStart(true)) {

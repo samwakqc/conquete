@@ -62,7 +62,7 @@ class SidebarRenderer {
   }
 
   private boolean isHostWaiting() {
-    return HostInfo.getHost() != null && !match.isRunning() && !match.isFinished();
+    return HostInfo.isWaiting(match);
   }
 
   public Component renderTitle() {
@@ -135,12 +135,14 @@ class SidebarRenderer {
     if (isHostWaiting()) {
       return List.of(
           divider(),
+          empty(),
           text("Hosteur: ", NamedTextColor.WHITE)
               .append(text(HostInfo.getHost(), NamedTextColor.AQUA)),
           text("Joueurs: ", NamedTextColor.WHITE)
               .append(text(match.getPlayers().size(), NamedTextColor.AQUA)),
-          divider(),
-          text("octc.fr", NamedTextColor.DARK_AQUA));
+          empty(),
+          text("octc.fr", NamedTextColor.DARK_AQUA),
+          divider());
     }
 
     RenderContext context = new RenderContext(match, party);
