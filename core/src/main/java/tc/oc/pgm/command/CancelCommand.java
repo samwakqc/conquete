@@ -9,11 +9,13 @@ import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
+import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.Permissions;
+import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.channels.ChatManager;
+import tc.oc.pgm.cycle.CycleMatchModule;
 import tc.oc.pgm.host.HostInfo;
-import tc.oc.pgm.host.HostRestartService;
 import tc.oc.pgm.restart.CancelRestartEvent;
 import tc.oc.pgm.restart.RestartManager;
 import tc.oc.pgm.start.StartMatchModule;
@@ -30,13 +32,23 @@ public final class CancelCommand {
   public void cancel(CommandSender sender, Audience audience, Match match) {
     if (HostInfo.getHost() != null) {
       // On a host-controlled server, /cancel isn't "stop this one countdown" - it's the panic
-      // button that resets everything back to a fresh, unclaimed server instead.
+      // button that sends everyone back to the host lobby instead, with a clean slate (no
+      // pending map, no side picks) rather than trying to salvage whatever state the host was
+      // mid-setup in.
+      String host = HostInfo.getHost();
+      HostInfo.setHost(host);
+
+      MapInfo lobby = PGM.get().getMapLibrary().getMapById("lop");
+      if (lobby != null) {
+        PGM.get().getMapOrder().setNextMap(lobby);
+        match.needModule(CycleMatchModule.class).cycleNow();
+      }
+
       ChatManager.broadcastAdminMessage(
-          text("Redemarrage du serveur...", NamedTextColor.RED)
+          text("Retour au lobby host...", NamedTextColor.RED)
               .append(text(" (demande par ", NamedTextColor.GRAY))
               .append(player(sender, NameStyle.FANCY))
               .append(text(")", NamedTextColor.GRAY)));
-      HostRestartService.restart();
       return;
     }
 
