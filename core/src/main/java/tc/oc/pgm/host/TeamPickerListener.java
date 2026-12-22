@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -66,15 +67,52 @@ public class TeamPickerListener implements Listener {
     openMenu(player);
   }
 
+  // Raw slot for the "Aucune" button, between Red (2) and Blue (6).
+  private static final int NONE_SLOT = 4;
+
   private void openMenu(Player player) {
     HostTeamPickerHolder holder = new HostTeamPickerHolder(List.of(HostSide.RED, HostSide.BLUE));
     Inventory inventory = Bukkit.createInventory(holder, 9, TITLE);
     holder.setInventory(inventory);
 
     inventory.setItem(2, createSideButton(player, HostSide.RED));
+    inventory.setItem(NONE_SLOT, createNoneButton(player));
     inventory.setItem(6, createSideButton(player, HostSide.BLUE));
 
     player.openInventory(inventory);
+  }
+
+  private ItemStack createNoneButton(Player player) {
+    List<String> none = unassigned(player);
+
+    ItemBuilder builder = new ItemBuilder()
+        .material(Material.LEATHER_CHESTPLATE)
+        .name(player, text("Aucune", NamedTextColor.GRAY, TextDecoration.BOLD));
+
+    if (none.isEmpty()) {
+      builder.lore(player, text("Aucun joueur", NamedTextColor.GRAY));
+    } else {
+      builder.lore(player, none.stream().map(m -> text(m, NamedTextColor.GRAY)).toArray(Component[]::new));
+    }
+
+    ItemStack item = builder.build();
+    LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
+    meta.setColor(Color.GRAY);
+    item.setItemMeta(meta);
+    return item;
+  }
+
+  /** Online observers in this lobby who haven't picked a side. */
+  private List<String> unassigned(Player viewer) {
+    tc.oc.pgm.api.player.MatchPlayer mp = tc.oc.pgm.api.PGM.get().getMatchManager().getPlayer(viewer);
+    if (mp == null) return List.of();
+
+    List<String> names = new java.util.ArrayList<>();
+    for (tc.oc.pgm.api.player.MatchPlayer other : mp.getMatch().getObservers()) {
+      String name = other.getBukkit().getName();
+      if (HostInfo.getSide(name) == null) names.add("- " + name);
+    }
+    return names;
   }
 
   private ItemStack createSideButton(Player player, HostSide side) {
@@ -106,12 +144,29 @@ public class TeamPickerListener implements Listener {
     if (!(event.getInventory().getHolder() instanceof HostTeamPickerHolder holder)) return;
     event.setCancelled(true);
 
-    HostSide side = holder.getSide(event.getRawSlot());
-    if (side == null) return;
+    int slot = event.getRawSlot();
+    if (slot != NONE_SLOT && holder.getSide(slot) == null) return;
 
     Player player = (Player) event.getWhoClicked();
     player.closeInventory();
 
+    tc.oc.pgm.api.player.MatchPlayer matchPlayer =
+        tc.oc.pgm.api.PGM.get().getMatchManager().getPlayer(player);
+
+    if (slot == NONE_SLOT) {
+      HostInfo.clearSide(player.getName());
+      player.getInventory().setItem(TEAM_SLOT, createItem(player));
+
+      Audience.get(player).sendMessage(text("Équipe retirée.", NamedTextColor.GRAY));
+
+      if (matchPlayer != null) {
+        HostTeams.assign(matchPlayer.getMatch(), matchPlayer, HostTeams.NONE_TEAM_NAME);
+        HostTabList.invalidate(matchPlayer.getMatch());
+      }
+      return;
+    }
+
+    HostSide side = holder.getSide(slot);
     HostInfo.recordSide(player.getName(), side);
     player.getInventory().setItem(TEAM_SLOT, createItem(player));
 
@@ -119,8 +174,6 @@ public class TeamPickerListener implements Listener {
         .sendMessage(text("Équipe choisie : ", NamedTextColor.GRAY)
             .append(text(side.getDisplayName(), toAdventure(side))));
 
-    tc.oc.pgm.api.player.MatchPlayer matchPlayer =
-        tc.oc.pgm.api.PGM.get().getMatchManager().getPlayer(player);
     if (matchPlayer != null) {
       HostTeams.assign(matchPlayer.getMatch(), matchPlayer, side.getDisplayName());
       HostTabList.invalidate(matchPlayer.getMatch());

@@ -83,6 +83,10 @@ public final class HostInfo {
     sides.put(username, side);
   }
 
+  public static void clearSide(String username) {
+    sides.remove(username);
+  }
+
   public static @Nullable HostSide getSide(String username) {
     return sides.get(username);
   }
