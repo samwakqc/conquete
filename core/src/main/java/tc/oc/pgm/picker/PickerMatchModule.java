@@ -309,6 +309,10 @@ public class PickerMatchModule implements MatchModule, Listener {
   @EventHandler(priority = EventPriority.MONITOR)
   public void join(PlayerJoinMatchEvent event) {
     final MatchPlayer player = event.getPlayer();
+    // The host lobby moves players into its own Red/Blue/Aucune teams purely for the tablist
+    // grouping (HostTeams.assign) - that's a PlayerJoinMatchEvent too, but it's not a real pick
+    // and must never auto-open this module's own window.
+    if (tc.oc.pgm.host.HostInfo.isWaiting(match)) return;
     if (!settingEnabled(player, false)) return;
 
     if (canOpenWindow(player)) {

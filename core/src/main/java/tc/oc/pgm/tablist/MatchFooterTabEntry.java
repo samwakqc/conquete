@@ -19,7 +19,6 @@ import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
 import tc.oc.pgm.host.HostInfo;
-import tc.oc.pgm.host.HostSide;
 import tc.oc.pgm.stats.StatsMatchModule;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.TabView;
@@ -114,21 +113,9 @@ public class MatchFooterTabEntry extends DynamicTabEntry {
   }
 
   private Component hostFooter() {
-    return text("Rouge: ", NamedTextColor.RED)
-        .append(text(rosterOf(HostSide.RED), NamedTextColor.WHITE))
-        .append(newline())
-        .append(text("Bleu: ", NamedTextColor.BLUE))
-        .append(text(rosterOf(HostSide.BLUE), NamedTextColor.WHITE))
-        .append(newline())
-        .append(text("octc.fr", NamedTextColor.DARK_AQUA));
-  }
-
-  private static String rosterOf(HostSide side) {
-    String names = HostInfo.getSides().entrySet().stream()
-        .filter(e -> e.getValue() == side)
-        .map(java.util.Map.Entry::getKey)
-        .reduce((a, b) -> a + ", " + b)
-        .orElse("");
-    return names.isEmpty() ? "-" : names;
+    // Rouge/Bleu rosters already show as their own columns in the tablist's team grid now
+    // (HostTeams assigns players into lop's real Red/Blue/Aucune teams) - no need to repeat them
+    // here too.
+    return text("octc.fr", NamedTextColor.DARK_AQUA);
   }
 }
