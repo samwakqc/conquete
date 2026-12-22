@@ -251,6 +251,11 @@ public class SidebarMatchModule implements MatchModule, Listener {
     rateLimit.timeOut(Integer.MAX_VALUE);
   }
 
+  /** Forces a re-render, for changes the module has no event to listen for (e.g. host picks). */
+  public void refresh() {
+    renderSidebarDebounce();
+  }
+
   private void renderSidebarDebounce() {
     // Debounced render
     if (this.renderTask == null || renderTask.isDone()) {

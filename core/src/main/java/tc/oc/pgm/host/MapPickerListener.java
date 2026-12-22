@@ -19,6 +19,8 @@ import org.bukkit.inventory.ItemStack;
 import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.map.Gamemode;
 import tc.oc.pgm.api.map.MapInfo;
+import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.scoreboard.SidebarMatchModule;
 import tc.oc.pgm.util.Audience;
 import tc.oc.pgm.util.inventory.ItemBuilder;
 import tc.oc.pgm.util.named.MapNameStyle;
@@ -131,6 +133,9 @@ public class MapPickerListener implements Listener {
           .sendMessage(text("Carte choisie : ", NamedTextColor.GRAY)
               .append(map.getStyledName(MapNameStyle.COLOR))
               .append(text(" - fais /start pour la charger.", NamedTextColor.GRAY)));
+
+      Match match = PGM.get().getMatchManager().getMatch(player);
+      if (match != null) match.needModule(SidebarMatchModule.class).refresh();
     }
   }
 }
