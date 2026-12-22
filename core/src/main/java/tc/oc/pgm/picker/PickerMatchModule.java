@@ -279,10 +279,11 @@ public class PickerMatchModule implements MatchModule, Listener {
   }
 
   public void refreshKit(final MatchPlayer player) {
-    // The host lobby owns this player's hotbar entirely while waiting on the host - never
-    // let this module (triggered independently of ObserverKitApplyEvent, e.g. by a locale
-    // change on join) overwrite its items.
-    if (player != null && tc.oc.pgm.host.HostInfo.isWaiting(match)) return;
+    // The host lobby owns this player's hotbar entirely, and teams stay locked for the whole
+    // match once /start begins it - never let this module (triggered independently of
+    // ObserverKitApplyEvent, e.g. by a locale change on join) hand out its own join/leave item
+    // for as long as this server is host-claimed at all, not just while still waiting.
+    if (player != null && tc.oc.pgm.host.HostInfo.getHost() != null) return;
 
     if (canUse(player)) {
       match.getLogger().fine("Giving kit to " + player);
@@ -311,8 +312,9 @@ public class PickerMatchModule implements MatchModule, Listener {
     final MatchPlayer player = event.getPlayer();
     // The host lobby moves players into its own Red/Blue/Aucune teams purely for the tablist
     // grouping (HostTeams.assign) - that's a PlayerJoinMatchEvent too, but it's not a real pick
-    // and must never auto-open this module's own window.
-    if (tc.oc.pgm.host.HostInfo.isWaiting(match)) return;
+    // and must never auto-open this module's own window, for as long as this server is
+    // host-claimed at all.
+    if (tc.oc.pgm.host.HostInfo.getHost() != null) return;
     if (!settingEnabled(player, false)) return;
 
     if (canOpenWindow(player)) {

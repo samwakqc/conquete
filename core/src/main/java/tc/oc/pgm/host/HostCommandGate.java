@@ -3,6 +3,7 @@ package tc.oc.pgm.host;
 import static net.kyori.adventure.text.Component.text;
 
 import java.util.Locale;
+import java.util.Set;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,9 +15,16 @@ import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.util.Audience;
 
 /**
- * While waiting for the host to pick a map and {@code /start}, every PGM command is disabled
- * except {@code /start} itself - the host drives everything through the book and that one
- * command, not arbitrary PGM commands.
+ * Two separate rules for a host-claimed server:
+ *
+ * <ol>
+ *   <li>While waiting for the host to pick a map and {@code /start}, every PGM command is
+ *       disabled except {@code /start} itself - the host drives everything through the book and
+ *       that one command, not arbitrary PGM commands.
+ *   <li>For as long as this server is claimed at all (lobby or mid-match, not just while
+ *       waiting) - {@code /join}, {@code /leave} and their aliases are always disabled. Teams are
+ *       the host lobby's own picks, locked in on {@code /start}; nobody switches sides mid-game.
+ * </ol>
  *
  * <p>This is a cloud {@link CommandPreprocessor}, not a {@code PlayerCommandPreprocessEvent}
  * listener - {@code LegacyPaperCommandManager.createNative} registers commands through Paper's
@@ -26,14 +34,27 @@ import tc.oc.pgm.util.Audience;
  */
 public class HostCommandGate implements CommandPreprocessor<CommandSender> {
 
+  // JoinCommand's two @Command labels: "join|play [team]" and "leave|obs|spectator|spec".
+  private static final Set<String> TEAM_CHANGE_LABELS =
+      Set.of("join", "play", "leave", "obs", "spectator", "spec");
+
   @Override
   public void accept(CommandPreprocessingContext<CommandSender> context) {
     if (!(context.commandContext().sender() instanceof Player bukkit)) return;
 
+    String label = context.commandInput().peekString().toLowerCase(Locale.ROOT);
+
+    if (HostInfo.getHost() != null && TEAM_CHANGE_LABELS.contains(label)) {
+      Audience.get(bukkit)
+          .sendWarning(text(
+              "Les équipes sont gérées par le host, pas de changement en jeu.", NamedTextColor.RED));
+      ConsumerService.interrupt();
+      return;
+    }
+
     Match match = PGM.get().getMatchManager().getMatch(bukkit);
     if (match == null || !HostInfo.isWaiting(match)) return;
 
-    String label = context.commandInput().peekString().toLowerCase(Locale.ROOT);
     if (label.equals("start") || label.equals("begin")) return;
 
     Audience.get(bukkit)

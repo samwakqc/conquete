@@ -70,7 +70,9 @@ public class StartMatchModule implements MatchModule, Listener {
 
   @EventHandler
   public void onJoin(PlayerJoinMatchEvent event) {
-    if (!match.isRunning() && !unreadyReasons.isEmpty()) event.getPlayer().showBossBar(unreadyBar);
+    if (!match.isRunning() && !unreadyReasons.isEmpty() && !HostInfo.isWaiting(match)) {
+      event.getPlayer().showBossBar(unreadyBar);
+    }
   }
 
   @EventHandler
@@ -233,7 +235,9 @@ public class StartMatchModule implements MatchModule, Listener {
 
     unreadyBar.name(formatUnreadyReason());
 
-    if (!match.isRunning() && !unreadyReasons.isEmpty()) {
+    // No PGM UI at all (not even the unready bossbar) while waiting on the host - that's the
+    // whole point of HostInfo.isWaiting.
+    if (!match.isRunning() && !unreadyReasons.isEmpty() && !HostInfo.isWaiting(match)) {
       match.showBossBar(unreadyBar);
     } else {
       match.hideBossBar(unreadyBar);
