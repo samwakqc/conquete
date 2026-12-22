@@ -24,7 +24,6 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
@@ -229,9 +228,12 @@ public final class TextTranslations {
     return keysFound;
   }
 
+  // This network is French-only - always use French translations, regardless of each
+  // client's own Minecraft language setting.
+  private static final Locale FORCED_LOCALE = Locale.FRANCE;
+
   public static Locale getLocale(@Nullable Pointered viewer) {
-    if (viewer == null) return SOURCE_LOCALE;
-    return viewer.get(Identity.LOCALE).orElse(SOURCE_LOCALE);
+    return FORCED_LOCALE;
   }
 
   private static Pointered getPointered(@Nullable CommandSender viewer) {
