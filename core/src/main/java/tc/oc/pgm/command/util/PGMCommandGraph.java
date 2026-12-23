@@ -28,34 +28,22 @@ import tc.oc.pgm.api.region.Region;
 import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
 import tc.oc.pgm.classes.PlayerClass;
-import tc.oc.pgm.command.ActionCommand;
 import tc.oc.pgm.command.AdminCommand;
 import tc.oc.pgm.command.CancelCommand;
-import tc.oc.pgm.command.ClassCommand;
-import tc.oc.pgm.command.CycleCommand;
 import tc.oc.pgm.command.FinishCommand;
-import tc.oc.pgm.command.FreeForAllCommand;
 import tc.oc.pgm.command.HostCommand;
 import tc.oc.pgm.host.HostCommandGate;
-import tc.oc.pgm.command.InventoryCommand;
 import tc.oc.pgm.command.JoinCommand;
 import tc.oc.pgm.command.ListCommand;
 import tc.oc.pgm.command.MapCommand;
-import tc.oc.pgm.command.MapDevCommand;
-import tc.oc.pgm.command.MapOrderCommand;
-import tc.oc.pgm.command.MapPoolCommand;
 import tc.oc.pgm.command.MatchCommand;
 import tc.oc.pgm.command.ModeCommand;
-import tc.oc.pgm.command.ProximityCommand;
-import tc.oc.pgm.command.RestartCommand;
 import tc.oc.pgm.command.SettingCommand;
 import tc.oc.pgm.command.ShowXmlCommand;
 import tc.oc.pgm.command.StartCommand;
 import tc.oc.pgm.command.StatsCommand;
 import tc.oc.pgm.command.TeamCommand;
 import tc.oc.pgm.command.TimeLimitCommand;
-import tc.oc.pgm.command.VanishCommand;
-import tc.oc.pgm.command.VotingCommand;
 import tc.oc.pgm.command.injectors.AudienceProvider;
 import tc.oc.pgm.command.injectors.MapPollProvider;
 import tc.oc.pgm.command.injectors.MapPoolManagerProvider;
@@ -111,34 +99,22 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
   protected void registerCommands() {
     manager.registerCommandPreProcessor(new HostCommandGate());
 
-    register(new ActionCommand());
     register(new AdminCommand());
     register(new CancelCommand());
-    register(new ClassCommand());
-    register(new CycleCommand());
     register(new FinishCommand());
-    register(new FreeForAllCommand());
     register(new HostCommand());
-    register(new InventoryCommand());
     register(new JoinCommand());
     register(new ListCommand());
     register(new MapCommand());
-    register(new MapDevCommand());
-    register(new MapOrderCommand());
-    register(new MapPoolCommand());
     register(new MatchCommand());
     register(new ModeCommand());
-    register(new ProximityCommand());
-    register(new RestartCommand());
     register(SettingCommand.getInstance());
     register(new StartCommand());
     register(new StatsCommand());
     register(new TeamCommand());
     register(new TimeLimitCommand());
-    register(new VotingCommand());
 
     if (ShowXmlCommand.isEnabled()) register(ShowXmlCommand.getInstance());
-    if (PGM.get().getConfiguration().isVanishEnabled()) register(new VanishCommand());
 
     manager.command(manager
         .commandBuilder("pgm")
