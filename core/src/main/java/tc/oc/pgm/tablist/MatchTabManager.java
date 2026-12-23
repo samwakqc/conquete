@@ -10,6 +10,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -43,6 +44,7 @@ import tc.oc.pgm.util.bukkit.ViaUtils;
 import tc.oc.pgm.util.collection.DefaultMapAdapter;
 import tc.oc.pgm.util.concurrent.RateLimiter;
 import tc.oc.pgm.util.named.NameStyle;
+import tc.oc.pgm.util.text.TextFormatter;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.PlayerTabEntry;
 import tc.oc.pgm.util.tablist.TabEntry;
@@ -132,7 +134,12 @@ public class MatchTabManager extends TabManager implements Listener {
 
     PlayerTabEntry.setPlayerComponent(pl -> {
       Component name = player(pl, NameStyle.TAB);
-      Component grade = LuckPermsGradeIntegration.gradePrefix(pl);
+
+      MatchPlayer mp = PGM.get().getMatchManager().getPlayer(pl);
+      TextColor teamColor =
+          mp != null && mp.getParty() instanceof Team team ? TextFormatter.convert(team.getColor()) : null;
+
+      Component grade = LuckPermsGradeIntegration.gradePrefix(pl, teamColor);
       return grade == null ? name : grade.append(space()).append(name);
     });
   }
