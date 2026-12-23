@@ -8,6 +8,8 @@ plugins {
 
 dependencies {
     compileOnly("dev.pgm.paper:paper-api:1.8_26.1.2-SNAPSHOT")
+    // Tablist grade prefix, provided at runtime by LuckPerms' own plugin jar.
+    compileOnly("net.luckperms:api:5.4")
 
     implementation(project(":util"))
     runtimeOnly(project(":platform-sportpaper")) { exclude("*") }

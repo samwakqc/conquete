@@ -1,5 +1,5 @@
 name: PGM
-softdepend: [ViaVersion, packetevents]
+softdepend: [ViaVersion, packetevents, LuckPerms]
 description: ${description}
 main: ${mainClass}
 version: ${version} (git-${commitHash})

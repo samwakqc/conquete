@@ -1,5 +1,6 @@
 package tc.oc.pgm.tablist;
 
+import static net.kyori.adventure.text.Component.space;
 import static tc.oc.pgm.util.player.PlayerComponent.player;
 
 import com.google.common.collect.Range;
@@ -8,6 +9,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,6 +34,7 @@ import tc.oc.pgm.api.player.event.PlayerVanishEvent;
 import tc.oc.pgm.events.PlayerJoinMatchEvent;
 import tc.oc.pgm.events.PlayerPartyChangeEvent;
 import tc.oc.pgm.ffa.Tribute;
+import tc.oc.pgm.integrations.LuckPermsGradeIntegration;
 import tc.oc.pgm.spawns.events.ParticipantSpawnEvent;
 import tc.oc.pgm.teams.Team;
 import tc.oc.pgm.teams.TeamMatchModule;
@@ -127,7 +130,11 @@ public class MatchTabManager extends TabManager implements Listener {
       PlayerTabEntry.setShowRealPing(false);
     }
 
-    PlayerTabEntry.setPlayerComponent(pl -> player(pl, NameStyle.TAB));
+    PlayerTabEntry.setPlayerComponent(pl -> {
+      Component name = player(pl, NameStyle.TAB);
+      Component grade = LuckPermsGradeIntegration.gradePrefix(pl);
+      return grade == null ? name : grade.append(space()).append(name);
+    });
   }
 
   protected static TabEntry[] headerFactory(Match match) {
