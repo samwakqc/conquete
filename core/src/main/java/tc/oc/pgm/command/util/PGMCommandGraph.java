@@ -28,18 +28,14 @@ import tc.oc.pgm.api.region.Region;
 import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
 import tc.oc.pgm.classes.PlayerClass;
-import tc.oc.pgm.command.AdminCommand;
 import tc.oc.pgm.command.CancelCommand;
-import tc.oc.pgm.command.FinishCommand;
 import tc.oc.pgm.command.HostCommand;
 import tc.oc.pgm.host.HostCommandGate;
 import tc.oc.pgm.command.JoinCommand;
 import tc.oc.pgm.command.ListCommand;
 import tc.oc.pgm.command.MapCommand;
 import tc.oc.pgm.command.MatchCommand;
-import tc.oc.pgm.command.ModeCommand;
 import tc.oc.pgm.command.SettingCommand;
-import tc.oc.pgm.command.ShowXmlCommand;
 import tc.oc.pgm.command.StartCommand;
 import tc.oc.pgm.command.StatsCommand;
 import tc.oc.pgm.command.TeamCommand;
@@ -99,29 +95,17 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
   protected void registerCommands() {
     manager.registerCommandPreProcessor(new HostCommandGate());
 
-    register(new AdminCommand());
     register(new CancelCommand());
-    register(new FinishCommand());
     register(new HostCommand());
     register(new JoinCommand());
     register(new ListCommand());
     register(new MapCommand());
     register(new MatchCommand());
-    register(new ModeCommand());
     register(SettingCommand.getInstance());
     register(new StartCommand());
     register(new StatsCommand());
     register(new TeamCommand());
     register(new TimeLimitCommand());
-
-    if (ShowXmlCommand.isEnabled()) register(ShowXmlCommand.getInstance());
-
-    manager.command(manager
-        .commandBuilder("pgm")
-        .literal("help")
-        .optional("query", StringParser.greedyStringParser())
-        .handler(context -> minecraftHelp.queryCommands(
-            context.<String>optional("query").orElse(""), context.sender())));
 
     PGM.get().getChatManager().registerCommands(manager);
   }
