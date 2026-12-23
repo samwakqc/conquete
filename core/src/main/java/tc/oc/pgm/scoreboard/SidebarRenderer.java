@@ -52,12 +52,16 @@ class SidebarRenderer {
     this.smm = smm;
   }
 
+  // Same width as the lobby server's own scoreboard divider (LobbyScoreboard in host-network),
+  // so both look uniform.
+  private static final int DIVIDER_LENGTH = 26;
+
   /**
    * Solid divider line: dashes decorated with strikethrough render as one continuous bar instead
    * of separate hyphen marks.
    */
   private static Component divider() {
-    return text("-".repeat(MAX_LENGTH), NamedTextColor.GRAY)
+    return text("-".repeat(DIVIDER_LENGTH), NamedTextColor.GRAY)
         .decorate(TextDecoration.STRIKETHROUGH);
   }
 
