@@ -16,6 +16,7 @@ import tc.oc.pgm.api.channels.Channel;
 import tc.oc.pgm.api.party.Party;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.setting.SettingValue;
+import tc.oc.pgm.integrations.LuckPermsGradeIntegration;
 import tc.oc.pgm.util.named.NameStyle;
 
 public class TeamChannel implements Channel<Party> {
@@ -70,11 +71,10 @@ public class TeamChannel implements Channel<Party> {
   @Override
   public Component formatMessage(Party target, @Nullable MatchPlayer sender, Component message) {
     return text()
-        .append(target.getChatPrefix())
         .append(
             sender != null
                 ? text()
-                    .append(sender.getName(NameStyle.VERBOSE))
+                    .append(LuckPermsGradeIntegration.gradedName(sender, NameStyle.VERBOSE))
                     .append(text(": ", NamedTextColor.WHITE))
                     .build()
                 : empty())

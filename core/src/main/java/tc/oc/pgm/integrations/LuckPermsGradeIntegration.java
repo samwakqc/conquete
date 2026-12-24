@@ -1,5 +1,6 @@
 package tc.oc.pgm.integrations;
 
+import static net.kyori.adventure.text.Component.space;
 import static net.kyori.adventure.text.Component.text;
 
 import net.kyori.adventure.text.Component;
@@ -14,6 +15,10 @@ import net.luckperms.api.model.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
+import tc.oc.pgm.api.player.MatchPlayer;
+import tc.oc.pgm.teams.Team;
+import tc.oc.pgm.util.named.NameStyle;
+import tc.oc.pgm.util.text.TextFormatter;
 
 /**
  * Tablist grade prefix from LuckPerms, if it's installed - shown as "GRADE Nom" before the
@@ -54,5 +59,22 @@ public final class LuckPermsGradeIntegration {
 
     TextColor color = teamColor != null ? teamColor : parsed.color();
     return text(plain, color).decorate(TextDecoration.BOLD);
+  }
+
+  /**
+   * "GRADE Nom" for chat - the grade colored to match the player's team (like the tablist), name
+   * rendered in its usual style/color, untouched.
+   */
+  public static Component gradedName(MatchPlayer player, NameStyle style) {
+    Component name = player.getName(style);
+    Player bukkit = player.getBukkit();
+    if (bukkit == null) return name;
+
+    TextColor teamColor = player.getParty() instanceof Team team
+        ? TextFormatter.convert(team.getColor())
+        : null;
+
+    Component grade = gradePrefix(bukkit, teamColor);
+    return grade == null ? name : grade.append(space()).append(name);
   }
 }

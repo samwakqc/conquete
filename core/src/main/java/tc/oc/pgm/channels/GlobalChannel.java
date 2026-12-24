@@ -15,6 +15,7 @@ import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.channels.Channel;
 import tc.oc.pgm.api.player.MatchPlayer;
 import tc.oc.pgm.api.setting.SettingValue;
+import tc.oc.pgm.integrations.LuckPermsGradeIntegration;
 import tc.oc.pgm.util.named.NameStyle;
 
 public class GlobalChannel implements Channel<Void> {
@@ -66,7 +67,7 @@ public class GlobalChannel implements Channel<Void> {
     if (sender == null) return message;
     return text()
         .append(text("<", NamedTextColor.WHITE))
-        .append(sender.getName(NameStyle.VERBOSE))
+        .append(LuckPermsGradeIntegration.gradedName(sender, NameStyle.VERBOSE))
         .append(text(">: ", NamedTextColor.WHITE))
         .append(message)
         .build();
