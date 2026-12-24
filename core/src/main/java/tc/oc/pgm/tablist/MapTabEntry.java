@@ -29,9 +29,7 @@ public class MapTabEntry extends DynamicTabEntry {
   @Override
   public Component getContent(TabView view) {
     if (HostInfo.isInLobby()) {
-      return text("CONQUETE", NamedTextColor.AQUA, TextDecoration.BOLD)
-          .append(text(" \u2503 ", NamedTextColor.GRAY))
-          .append(text("Host", NamedTextColor.LIGHT_PURPLE));
+      return text("HOST", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD);
     }
 
     MatchPlayer viewer = PGM.get().getMatchManager().getPlayer(view.getViewer());
