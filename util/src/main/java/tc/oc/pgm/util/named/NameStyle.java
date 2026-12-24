@@ -16,10 +16,10 @@ public enum NameStyle {
   COLOR(EnumSet.of(Flag.COLOR)),
   // Fancy formatting, flairs and color
   FANCY(EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE)),
-  // Tab list format, flairs, color, death status, self, etc
+  // Tab list format, flairs, color, death status, etc
   TAB(
       EnumSet.of(
-          Flag.COLOR, Flag.FLAIR, Flag.SELF, Flag.FRIEND, Flag.SQUAD, Flag.DISGUISE, Flag.DEATH)),
+          Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.SQUAD, Flag.DISGUISE, Flag.DEATH)),
   // Fancy plus full nickname
   VERBOSE(EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE, Flag.NICKNAME));
 
@@ -36,7 +36,6 @@ public enum NameStyle {
   public enum Flag {
     COLOR, // Color
     FLAIR, // Show flair
-    SELF, // Bold if self
     FRIEND, // Italic if friend
     SQUAD, // Underline if in the same squad
     DISGUISE, // Strikethrough if disguised

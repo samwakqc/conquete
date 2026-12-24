@@ -67,9 +67,6 @@ public class PlayerRenderer {
 
     TextComponent.Builder name = text().content(plName).color(color);
 
-    if (relation.reveal() && data.style.has(NameStyle.Flag.SELF) && relation.self()) {
-      name.decoration(TextDecoration.BOLD, true);
-    }
     if (relation.reveal() && data.style.has(NameStyle.Flag.FRIEND) && relation.friend()) {
       name.decoration(TextDecoration.ITALIC, true);
     }
