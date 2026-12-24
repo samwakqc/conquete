@@ -177,6 +177,12 @@ class SidebarRenderer {
     // Config-based footer, if any is defined
     renderFooter(context);
 
+    // octc.fr, always last
+    if (context.size() < MAX_ROWS - 2) {
+      context.startSection();
+    }
+    context.addRow(text("octc.fr", NamedTextColor.AQUA));
+
     return context.getResult();
   }
 
