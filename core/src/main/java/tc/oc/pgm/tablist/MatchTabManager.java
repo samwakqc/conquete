@@ -144,7 +144,10 @@ public class MatchTabManager extends TabManager implements Listener {
           mp != null && mp.getParty() instanceof Team team ? TextFormatter.convert(team.getColor()) : null;
 
       Component grade = LuckPermsGradeIntegration.gradePrefix(pl, teamColor);
-      Component withGrade = grade == null ? name : grade.append(space()).append(name);
+      // grade is forced bold - appending name onto it directly would inherit that bold, so both
+      // go under a neutral, undecorated parent instead.
+      Component withGrade =
+          grade == null ? name : text().append(grade).append(space()).append(name).build();
 
       if (pl.getName().equalsIgnoreCase(HostInfo.getHost())) {
         Component hostTag = text(" ✦", NamedTextColor.GOLD, TextDecoration.BOLD);

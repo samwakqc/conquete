@@ -23,6 +23,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jspecify.annotations.Nullable;
@@ -304,6 +305,11 @@ public class SpawnMatchModule implements MatchModule, Listener, Tickable {
 
   @EventHandler
   public void onPlayerDamage(final EntityDamageEvent event) {
+    dispatchEvent(event.getEntity(), (p, state) -> state.onEvent(event));
+  }
+
+  @EventHandler
+  public void onFoodLevelChange(final FoodLevelChangeEvent event) {
     dispatchEvent(event.getEntity(), (p, state) -> state.onEvent(event));
   }
 

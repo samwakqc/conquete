@@ -2,6 +2,7 @@ package tc.oc.pgm.spawns.states;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import tc.oc.pgm.api.match.Match;
@@ -87,6 +88,8 @@ public abstract class State {
   public void onEvent(final PlayerItemTransferEvent event) {}
 
   public void onEvent(final EntityDamageEvent event) {}
+
+  public void onEvent(final FoodLevelChangeEvent event) {}
 
   public void onEvent(final MatchStartEvent event) {}
 

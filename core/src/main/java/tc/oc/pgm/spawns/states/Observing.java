@@ -4,6 +4,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -54,8 +55,13 @@ public class Observing extends State {
     var bukkit = player.getBukkit();
     if (reset) player.reset();
     player.resetInteraction();
-    bukkit.setGameMode(GameMode.CREATIVE);
-    bukkit.setAllowFlight(true);
+
+    boolean hostWaiting = HostInfo.isWaiting(player.getMatch());
+    // Waiting on the host to /start: everyone stays in plain survival, not the usual creative
+    // observer-fly, so the host lobby feels like a normal room to wait in. No damage/hunger
+    // loss either way (see onEvent(EntityDamageEvent)/onEvent(FoodLevelChangeEvent) below).
+    bukkit.setGameMode(hostWaiting ? GameMode.SURVIVAL : GameMode.CREATIVE);
+    bukkit.setAllowFlight(!hostWaiting);
 
     Spawn spawn = smm.getDefaultSpawn();
 
@@ -159,6 +165,14 @@ public class Observing extends State {
   public void onEvent(EntityDamageEvent event) {
     super.onEvent(event);
     event.setCancelled(true);
+  }
+
+  @Override
+  public void onEvent(FoodLevelChangeEvent event) {
+    super.onEvent(event);
+    // Only matters while waiting on the host: that's the only time an Observing player is in
+    // survival at all (see resetPlayer) - creative observers never lose food in the first place.
+    if (HostInfo.isWaiting(player.getMatch())) event.setCancelled(true);
   }
 
   @Override

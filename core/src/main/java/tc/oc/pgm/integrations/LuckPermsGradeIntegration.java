@@ -75,6 +75,8 @@ public final class LuckPermsGradeIntegration {
         : null;
 
     Component grade = gradePrefix(bukkit, teamColor);
-    return grade == null ? name : grade.append(space()).append(name);
+    // grade is forced bold - appending name onto it directly would inherit that bold, so both
+    // go under a neutral, undecorated parent instead.
+    return grade == null ? name : text().append(grade).append(space()).append(name).build();
   }
 }
