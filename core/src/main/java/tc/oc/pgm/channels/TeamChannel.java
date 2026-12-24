@@ -71,6 +71,7 @@ public class TeamChannel implements Channel<Party> {
   @Override
   public Component formatMessage(Party target, @Nullable MatchPlayer sender, Component message) {
     return text()
+        .append(text("(Chat équipe) ", NamedTextColor.GRAY))
         .append(
             sender != null
                 ? text()
