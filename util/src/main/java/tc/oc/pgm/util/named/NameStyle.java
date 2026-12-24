@@ -12,17 +12,16 @@ public enum NameStyle {
   PLAIN(EnumSet.noneOf(Flag.class)),
   // Simple formatting, just team color. Used for non-clickable places
   SIMPLE_COLOR(EnumSet.of(Flag.COLOR)),
-  // Simple formatting, just team color & teleport
-  COLOR(EnumSet.of(Flag.COLOR, Flag.TELEPORT)),
-  // Fancy formatting, flairs, color and click to teleport
-  FANCY(EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE, Flag.TELEPORT)),
+  // Simple formatting, just team color
+  COLOR(EnumSet.of(Flag.COLOR)),
+  // Fancy formatting, flairs and color
+  FANCY(EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE)),
   // Tab list format, flairs, color, death status, self, etc
   TAB(
       EnumSet.of(
           Flag.COLOR, Flag.FLAIR, Flag.SELF, Flag.FRIEND, Flag.SQUAD, Flag.DISGUISE, Flag.DEATH)),
   // Fancy plus full nickname
-  VERBOSE(
-      EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE, Flag.NICKNAME, Flag.TELEPORT));
+  VERBOSE(EnumSet.of(Flag.COLOR, Flag.FLAIR, Flag.FRIEND, Flag.DISGUISE, Flag.NICKNAME));
 
   private final Set<Flag> flags;
 
@@ -43,6 +42,5 @@ public enum NameStyle {
     DISGUISE, // Strikethrough if disguised
     NICKNAME, // Show nickname after real name
     DEATH, // Grey out name if dead
-    TELEPORT, // Click name to teleport
   }
 }

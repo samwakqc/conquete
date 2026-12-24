@@ -66,9 +66,8 @@ public class GlobalChannel implements Channel<Void> {
   public Component formatMessage(Void target, @Nullable MatchPlayer sender, Component message) {
     if (sender == null) return message;
     return text()
-        .append(text("<", NamedTextColor.WHITE))
         .append(LuckPermsGradeIntegration.gradedName(sender, NameStyle.VERBOSE))
-        .append(text(">: ", NamedTextColor.WHITE))
+        .append(text(": ", NamedTextColor.WHITE))
         .append(message)
         .build();
   }

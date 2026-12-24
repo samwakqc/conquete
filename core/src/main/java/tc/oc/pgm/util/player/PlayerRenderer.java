@@ -2,9 +2,6 @@ package tc.oc.pgm.util.player;
 
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.textOfChildren;
-import static net.kyori.adventure.text.Component.translatable;
-import static net.kyori.adventure.text.event.ClickEvent.runCommand;
-import static net.kyori.adventure.text.event.HoverEvent.showText;
 
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -85,11 +82,6 @@ public class PlayerRenderer {
       if (data.nick != null && data.style.has(NameStyle.Flag.NICKNAME)) {
         name.append(text(" " + data.nick, NICK_STYLE));
       }
-    }
-
-    if (data.style.has(NameStyle.Flag.TELEPORT)) {
-      name.hoverEvent(showText(translatable("misc.teleportTo", NamedTextColor.GRAY, name.build())))
-          .clickEvent(runCommand("/tp " + plName));
     }
 
     if (relation.reveal() && data.style.has(NameStyle.Flag.FLAIR)) {
