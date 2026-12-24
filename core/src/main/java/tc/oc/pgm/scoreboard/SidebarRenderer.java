@@ -73,7 +73,7 @@ class SidebarRenderer {
 
   public Component renderTitle() {
     if (isHostWaiting()) {
-      return text("HOST", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD);
+      return text("HOST", NamedTextColor.AQUA, TextDecoration.BOLD);
     }
 
     final MapInfo map = match.getMap();
