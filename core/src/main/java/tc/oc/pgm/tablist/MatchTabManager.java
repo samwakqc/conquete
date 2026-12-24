@@ -147,8 +147,8 @@ public class MatchTabManager extends TabManager implements Listener {
       Component withGrade = grade == null ? name : grade.append(space()).append(name);
 
       if (pl.getName().equalsIgnoreCase(HostInfo.getHost())) {
-        Component hostTag = text("✦", NamedTextColor.GOLD, TextDecoration.BOLD);
-        return hostTag.append(space()).append(withGrade);
+        Component hostTag = text(" (✦)", NamedTextColor.GOLD, TextDecoration.BOLD);
+        return withGrade.append(hostTag);
       }
       return withGrade;
     });
