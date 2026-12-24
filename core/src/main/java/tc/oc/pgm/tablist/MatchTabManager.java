@@ -1,6 +1,7 @@
 package tc.oc.pgm.tablist;
 
 import static net.kyori.adventure.text.Component.space;
+import static net.kyori.adventure.text.Component.text;
 import static tc.oc.pgm.util.player.PlayerComponent.player;
 
 import com.google.common.collect.Range;
@@ -10,7 +11,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,6 +38,7 @@ import tc.oc.pgm.api.player.event.PlayerVanishEvent;
 import tc.oc.pgm.events.PlayerJoinMatchEvent;
 import tc.oc.pgm.events.PlayerPartyChangeEvent;
 import tc.oc.pgm.ffa.Tribute;
+import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.integrations.LuckPermsGradeIntegration;
 import tc.oc.pgm.spawns.events.ParticipantSpawnEvent;
 import tc.oc.pgm.teams.Team;
@@ -140,7 +144,13 @@ public class MatchTabManager extends TabManager implements Listener {
           mp != null && mp.getParty() instanceof Team team ? TextFormatter.convert(team.getColor()) : null;
 
       Component grade = LuckPermsGradeIntegration.gradePrefix(pl, teamColor);
-      return grade == null ? name : grade.append(space()).append(name);
+      Component withGrade = grade == null ? name : grade.append(space()).append(name);
+
+      if (pl.getName().equalsIgnoreCase(HostInfo.getHost())) {
+        Component hostTag = text("HÔTE", NamedTextColor.GOLD, TextDecoration.BOLD);
+        return hostTag.append(space()).append(withGrade);
+      }
+      return withGrade;
     });
   }
 
