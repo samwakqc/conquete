@@ -38,6 +38,9 @@ public class HostCommandGate implements CommandPreprocessor<CommandSender> {
   private static final Set<String> TEAM_CHANGE_LABELS =
       Set.of("join", "play", "leave", "obs", "spectator", "spec");
 
+  // GlobalChannel's and TeamChannel's own aliases - chat should always work, even before /start.
+  private static final Set<String> CHAT_LABELS = Set.of("g", "all", "shout", "t");
+
   @Override
   public void accept(CommandPreprocessingContext<CommandSender> context) {
     if (!(context.commandContext().sender() instanceof Player bukkit)) return;
@@ -55,7 +58,7 @@ public class HostCommandGate implements CommandPreprocessor<CommandSender> {
     Match match = PGM.get().getMatchManager().getMatch(bukkit);
     if (match == null || !HostInfo.isWaiting(match)) return;
 
-    if (label.equals("start") || label.equals("begin")) return;
+    if (label.equals("start") || label.equals("begin") || CHAT_LABELS.contains(label)) return;
 
     Audience.get(bukkit)
         .sendWarning(text(
