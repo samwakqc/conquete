@@ -35,6 +35,7 @@ import tc.oc.pgm.command.JoinCommand;
 import tc.oc.pgm.command.ListCommand;
 import tc.oc.pgm.command.MapCommand;
 import tc.oc.pgm.command.MatchCommand;
+import tc.oc.pgm.command.RemoteStatusCommand;
 import tc.oc.pgm.command.SettingCommand;
 import tc.oc.pgm.command.StartCommand;
 import tc.oc.pgm.command.StatsCommand;
@@ -101,6 +102,7 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
     register(new ListCommand());
     register(new MapCommand());
     register(new MatchCommand());
+    register(new RemoteStatusCommand());
     register(SettingCommand.getInstance());
     register(new StartCommand());
     register(new StatsCommand());
