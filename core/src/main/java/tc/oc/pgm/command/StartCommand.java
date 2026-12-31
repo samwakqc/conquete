@@ -65,8 +65,9 @@ public final class StartCommand {
         HostInfo.markPendingAutoStart();
         PGM.get().getMapOrder().setNextMap(pending);
         match.needModule(CycleMatchModule.class).cycleNow();
-        audience.sendWarning(
-            text("Carte chargée, la partie démarre avec les équipes choisies.", NamedTextColor.AQUA));
+        audience.sendWarning(text("Carte chargée, la partie commence dans ", NamedTextColor.AQUA)
+            .append(duration(START_DURATION, NamedTextColor.AQUA))
+            .append(text(" avec les équipes choisies.", NamedTextColor.AQUA)));
         return;
       }
 
@@ -86,6 +87,21 @@ public final class StartCommand {
   /** Shared by the manual command and {@code HostAutoStartListener}'s one-shot auto-start. */
   public static void beginMatch(
       Audience audience, Match match, StartMatchModule start, Component starterName) {
+    beginMatch(audience, match, start, starterName, true);
+  }
+
+  /**
+   * @param announce whether to broadcast "{starter} set the match to start in 30s" - the host
+   *     lobby's own "Carte chargée, la partie commence dans 30 secondes" message already covers
+   *     this for {@code HostAutoStartListener}'s auto-start, so that path passes false to avoid
+   *     saying it twice.
+   */
+  public static void beginMatch(
+      Audience audience,
+      Match match,
+      StartMatchModule start,
+      Component starterName,
+      boolean announce) {
     if (!start.canStart(true)) {
       audience.sendWarning(translatable("admin.start.unknownState"));
       for (UnreadyReason reason : start.getUnreadyReasons(true)) {
@@ -97,7 +113,9 @@ public final class StartCommand {
     match.getCountdown().cancelAll(StartCountdown.class);
     start.forceStartCountdown(START_DURATION, null);
     if (HostInfo.getHost() != null) HostTabList.invalidate(match);
-    ChatManager.broadcastAdminMessage(translatable(
-        "admin.start.announce", starterName, duration(START_DURATION, NamedTextColor.AQUA)));
+    if (announce) {
+      ChatManager.broadcastAdminMessage(translatable(
+          "admin.start.announce", starterName, duration(START_DURATION, NamedTextColor.AQUA)));
+    }
   }
 }

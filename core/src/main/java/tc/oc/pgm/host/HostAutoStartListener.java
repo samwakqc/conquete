@@ -44,6 +44,10 @@ public class HostAutoStartListener implements Listener {
     }
 
     StartCommand.beginMatch(
-        match, match, start, text(HostInfo.getHost() == null ? "Host" : HostInfo.getHost()));
+        match,
+        match,
+        start,
+        text(HostInfo.getHost() == null ? "Host" : HostInfo.getHost()),
+        false);
   }
 }
