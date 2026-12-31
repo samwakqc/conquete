@@ -17,6 +17,7 @@ import tc.oc.pgm.api.PGM;
 import tc.oc.pgm.api.Permissions;
 import tc.oc.pgm.api.map.MapInfo;
 import tc.oc.pgm.api.match.Match;
+import tc.oc.pgm.api.match.MatchPhase;
 import tc.oc.pgm.channels.ChatManager;
 import tc.oc.pgm.cycle.CycleMatchModule;
 import tc.oc.pgm.host.HostInfo;
@@ -41,6 +42,10 @@ public final class StartCommand {
       throw exception("admin.start.matchRunning");
     } else if (match.isFinished()) {
       throw exception("admin.start.matchFinished");
+    } else if (match.getPhase() == MatchPhase.STARTING) {
+      // A countdown is already ticking - re-running /start would cancel it and start a new one,
+      // producing a spurious "match start cancelled" broadcast plus a duplicate start announce.
+      throw exception("admin.start.alreadyStarting");
     }
 
     if (HostInfo.isWaiting(match)) {
