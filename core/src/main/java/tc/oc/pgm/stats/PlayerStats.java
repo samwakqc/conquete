@@ -5,7 +5,6 @@ import static tc.oc.pgm.stats.StatType.Builtin.DAMAGE_TAKEN;
 import static tc.oc.pgm.stats.StatType.Builtin.DEATHS;
 import static tc.oc.pgm.stats.StatType.Builtin.KILLS;
 import static tc.oc.pgm.stats.StatType.Builtin.KILL_DEATH_RATIO;
-import static tc.oc.pgm.stats.StatType.Builtin.KILL_STREAK;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -184,7 +183,7 @@ public class PlayerStats implements StatHolder {
   // Makes a simple stat message for this player that fits in one line
 
   public Component getBasicStatsMessage() {
-    return pipeSeparated(KILLS, DEATHS, DAMAGE, DAMAGE_TAKEN, KILL_STREAK, KILL_DEATH_RATIO)
+    return pipeSeparated(KILLS, DEATHS, DAMAGE, DAMAGE_TAKEN, KILL_DEATH_RATIO)
         .color(NamedTextColor.GRAY);
   }
 
