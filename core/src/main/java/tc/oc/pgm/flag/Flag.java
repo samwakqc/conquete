@@ -513,7 +513,9 @@ public class Flag extends TouchableGoal<FlagDefinition> implements Listener {
     this.state.onEvent(event);
   }
 
-  @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+  // LOWEST so Carried's own handling of the carrier clicking their helmet slot always runs before
+  // KitMatchModule's generic locked-item check (LOW) can cancel the click first.
+  @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
   public void onInventoryClick(InventoryClickEvent event) {
     this.state.onEvent(event);
   }
