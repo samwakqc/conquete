@@ -28,8 +28,10 @@ import tc.oc.pgm.api.event.NameDecorationChangeEvent;
 import tc.oc.pgm.api.map.Contributor;
 import tc.oc.pgm.api.match.Match;
 import tc.oc.pgm.api.match.event.MatchAfterLoadEvent;
+import tc.oc.pgm.api.match.event.MatchFinishEvent;
 import tc.oc.pgm.api.match.event.MatchLoadEvent;
 import tc.oc.pgm.api.match.event.MatchResizeEvent;
+import tc.oc.pgm.api.match.event.MatchStartEvent;
 import tc.oc.pgm.api.match.event.MatchUnloadEvent;
 import tc.oc.pgm.api.party.event.PartyRenameEvent;
 import tc.oc.pgm.api.player.MatchPlayer;
@@ -53,6 +55,7 @@ import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.PlayerTabEntry;
 import tc.oc.pgm.util.tablist.TabEntry;
 import tc.oc.pgm.util.tablist.TabManager;
+import tc.oc.pgm.util.tablist.TabView;
 import tc.oc.pgm.util.text.TextException;
 import tc.oc.pgm.util.text.TextParser;
 
@@ -328,6 +331,28 @@ public class MatchTabManager extends TabManager implements Listener {
     enabledViews.forEach((player, view) -> {
       if (view != null) view.getDirtyTracker().prioritize();
     });
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onMatchStart(MatchStartEvent event) {
+    invalidateLayouts(event.getMatch());
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onMatchFinish(MatchFinishEvent event) {
+    invalidateLayouts(event.getMatch());
+  }
+
+  /**
+   * Running/finished flips whether the per-player stat columns show, but a view only otherwise
+   * re-lays out its grid on join or team change - force it here too.
+   */
+  private void invalidateLayouts(Match match) {
+    for (TabView view : enabledViews.values()) {
+      if (view instanceof MatchTabView mtv && mtv.getMatch() == match) {
+        mtv.invalidateLayout();
+      }
+    }
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

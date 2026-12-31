@@ -65,6 +65,17 @@ public class MatchTabView extends TabView implements Listener {
     return (MatchTabManager) this.manager;
   }
 
+  public @Nullable Match getMatch() {
+    return this.match;
+  }
+
+  /** Re-lays out the grid - needed when the match's running/finished state changes, since that
+   * flips whether the stat columns are shown and the view otherwise only re-lays out on
+   * join/team-change. */
+  public void invalidateLayout() {
+    dirtyTracker.invalidateLayout();
+  }
+
   /**
    * Renders one player per row, spread across 3 real columns (name, kills/deaths/ratio,
    * points/hold-time) instead of cramming everything into the name's own cell - each stat gets
