@@ -3,7 +3,6 @@ package tc.oc.pgm.tablist;
 import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.text;
 
-import java.time.Duration;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import net.kyori.adventure.text.Component;
@@ -18,7 +17,7 @@ import tc.oc.pgm.stats.StatsMatchModule;
 import tc.oc.pgm.util.tablist.DynamicTabEntry;
 import tc.oc.pgm.util.tablist.TabView;
 
-/** The flag-capture-count/hold-time cell shown in its own tab list column next to a player's row. */
+/** The damage-taken/damage-done cell shown in its own tab list column next to a player's row. */
 public class PlayerCaptureTabEntry extends DynamicTabEntry {
 
   private final Player player;
@@ -56,17 +55,9 @@ public class PlayerCaptureTabEntry extends DynamicTabEntry {
 
     PlayerStats stats = match.needModule(StatsMatchModule.class).getPlayerStat(mp);
     return text()
-        .append(text(String.format("%2d", stats.getFlagsCaptured()), NamedTextColor.LIGHT_PURPLE))
-        .append(text("\u2691 ", NamedTextColor.LIGHT_PURPLE))
-        .append(text(formatHoldTime(stats.getLongestFlagHold()), NamedTextColor.GOLD))
+        .append(StatsMatchModule.damageComponent(stats.getDamageTaken(), NamedTextColor.RED))
+        .append(text(" · ", NamedTextColor.DARK_GRAY))
+        .append(StatsMatchModule.damageComponent(stats.getDamageDone(), NamedTextColor.GREEN))
         .build();
-  }
-
-  /** Compact "49s" / "1m16s" style duration, matching the requested tab-list format exactly. */
-  private static String formatHoldTime(Duration duration) {
-    long seconds = duration.getSeconds();
-    long minutes = seconds / 60;
-    seconds %= 60;
-    return minutes > 0 ? minutes + "m" + seconds + "s" : seconds + "s";
   }
 }

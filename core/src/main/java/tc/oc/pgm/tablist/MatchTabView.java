@@ -42,8 +42,8 @@ public class MatchTabView extends TabView implements Listener {
     return new StaticTabEntry(text("Kills · Morts · Ratio Dégâts", NamedTextColor.DARK_GRAY));
   }
 
-  private static TabEntry pointsHeaderEntry() {
-    return new StaticTabEntry(text("Points · Temps Tenu", NamedTextColor.DARK_GRAY));
+  private static TabEntry damageHeaderEntry() {
+    return new StaticTabEntry(text("Dégâts Subis · Dégâts Infligé", NamedTextColor.DARK_GRAY));
   }
 
   private final List<MatchPlayer> observerPlayers = new ArrayList<>();
@@ -103,7 +103,7 @@ public class MatchTabView extends TabView implements Listener {
     if (header != null && y1 < y2) { // Render the header row
       this.setSlot(0, y1, header);
       this.setSlot(1, y1, showStats ? kdrHeaderEntry() : null);
-      this.setSlot(2, y1, showStats ? pointsHeaderEntry() : null);
+      this.setSlot(2, y1, showStats ? damageHeaderEntry() : null);
       this.setSlot(3, y1, null);
       y1 += 1;
     }
