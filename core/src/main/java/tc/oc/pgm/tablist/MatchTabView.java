@@ -1,10 +1,13 @@
 package tc.oc.pgm.tablist;
 
+import static net.kyori.adventure.text.Component.text;
+
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -24,10 +27,18 @@ import tc.oc.pgm.events.PlayerJoinMatchEvent;
 import tc.oc.pgm.events.PlayerPartyChangeEvent;
 import tc.oc.pgm.teams.Team;
 import tc.oc.pgm.teams.TeamMatchModule;
+import tc.oc.pgm.util.tablist.StaticTabEntry;
 import tc.oc.pgm.util.tablist.TabEntry;
 import tc.oc.pgm.util.tablist.TabView;
 
 public class MatchTabView extends TabView implements Listener {
+
+  // Column labels for the per-player kills/deaths/ratio and points/hold-time cells, shown once
+  // per header row (team or FFA) in their own columns, lined up with the data cells below them.
+  private static final TabEntry KDR_HEADER =
+      new StaticTabEntry(text("Kills · Morts · Ratio Dégâts", NamedTextColor.DARK_GRAY));
+  private static final TabEntry POINTS_HEADER =
+      new StaticTabEntry(text("Points · Temps Tenu", NamedTextColor.DARK_GRAY));
 
   private final List<MatchPlayer> observerPlayers = new ArrayList<>();
   private final List<MatchPlayer> participantPlayers = new ArrayList<>();
@@ -54,44 +65,44 @@ public class MatchTabView extends TabView implements Listener {
     return (MatchTabManager) this.manager;
   }
 
-  private void renderTeam(
+  /**
+   * Renders one player per row, spread across 3 real columns (name, kills/deaths/ratio,
+   * points/hold-time) instead of cramming everything into the name's own cell - each stat gets
+   * its own slot, lined up under its own header label.
+   */
+  private void renderPlayerRows(
       List<MatchPlayer> players,
       @Nullable TabEntry header,
+      boolean showStats,
       boolean footer,
-      boolean vertical,
-      final int x1,
-      final int x2,
       int y1,
       int y2) {
 
     if (footer && y2 < getHeight()) { // Render an empty row underneath
       y2 -= 1;
-      for (int x = x1; x < x2; x++) this.setSlot(x, y2, null);
+      for (int x = 0; x < getWidth(); x++) this.setSlot(x, y2, null);
     }
 
     if (header != null && y1 < y2) { // Render the header row
-      for (int x = x1; x < x2; x++) this.setSlot(x, y1, x == x1 ? header : null);
+      this.setSlot(0, y1, header);
+      this.setSlot(1, y1, showStats ? KDR_HEADER : null);
+      this.setSlot(2, y1, showStats ? POINTS_HEADER : null);
+      this.setSlot(3, y1, null);
       y1 += 1;
     }
 
-    // Re-sort team members and render them
+    // Re-sort team members and render them, one per row
     players.sort(this.playerOrder);
     Iterator<MatchPlayer> iter = players.iterator();
 
-    if (vertical) {
-      // Fill columns first
-      for (int x = x1; x < x2; x++) {
-        for (int y = y1; y < y2; y++) {
-          this.setSlot(x, y, iter.hasNext() ? this.getManager().getPlayerEntry(iter.next()) : null);
-        }
-      }
-    } else {
-      // Fill rows first
-      for (int y = y1; y < y2; y++) {
-        for (int x = x1; x < x2; x++) {
-          this.setSlot(x, y, iter.hasNext() ? this.getManager().getPlayerEntry(iter.next()) : null);
-        }
-      }
+    for (int y = y1; y < y2; y++) {
+      MatchPlayer mp = iter.hasNext() ? iter.next() : null;
+      this.setSlot(0, y, mp == null ? null : this.getManager().getPlayerEntry(mp));
+      this.setSlot(1, y, mp == null || !showStats ? null : this.getManager()
+          .getStatsEntry(mp.getBukkit()));
+      this.setSlot(2, y, mp == null || !showStats ? null : this.getManager()
+          .getCaptureEntry(mp.getBukkit()));
+      this.setSlot(3, y, null);
     }
   }
 
@@ -129,6 +140,7 @@ public class MatchTabView extends TabView implements Listener {
 
       int availableRows = this.getHeight() - this.getHeader();
       int observerRows;
+      boolean showStats = match.isRunning() || match.isFinished();
 
       if (tmm != null) {
         teams.sort(teamOrder);
@@ -138,17 +150,16 @@ public class MatchTabView extends TabView implements Listener {
         participantRows = availableRows - observerRows;
 
         // Each team stacks as its own full-width block (not split into side-by-side columns)
-        // so every player's row has room for the kills/deaths/ratio/points/hold-time suffix
-        // MatchTabManager appends to their name.
+        // so every player's row has room for its own name/kills-deaths-ratio/points-hold-time
+        // columns.
         int y1 = this.getHeader();
         int maxY = participantRows + getHeader();
         for (Team team : teams) {
           int y2 = Math.min(y1 + team.getPlayers().size() + 2, maxY);
 
           if (y2 > y1) {
-            renderTeam(
-                teamPlayers.get(team), getManager().getTeamEntry(team), true, true, 0, getWidth(),
-                y1, y2);
+            renderPlayerRows(
+                teamPlayers.get(team), getManager().getTeamEntry(team), showStats, true, y1, y2);
           }
 
           y1 = y2;
@@ -162,27 +173,19 @@ public class MatchTabView extends TabView implements Listener {
         observerRows = getObserverRows(observingPlayers, observingStaff, participantRows);
         participantRows = availableRows - observerRows;
 
-        this.renderTeam(
+        renderPlayerRows(
             participantPlayers,
             getManager().getFreeForAllEntry(match),
+            showStats,
             true,
-            true,
-            0,
-            this.getWidth(),
             getHeader(),
             participantRows + getHeader());
       }
 
       if (observerRows > 0) {
-        // Render observers
-        this.renderTeam(
-            observerPlayers,
-            null,
-            false,
-            false,
-            0,
-            this.getWidth(),
-            this.getHeight() - observerRows,
+        // Render observers - same per-player columns, no header/footer row for this section.
+        renderPlayerRows(
+            observerPlayers, null, showStats, false, this.getHeight() - observerRows,
             this.getHeight());
       }
 
@@ -209,8 +212,8 @@ public class MatchTabView extends TabView implements Listener {
 
   private int getObserverRows(int observers, int observingStaff, int participantRows) {
     int obsRows = getHeight() - getHeader() - participantRows;
-    obsRows = Math.min(divideRoundingUp(observers, this.getWidth()), obsRows);
-    obsRows = Math.max(obsRows, divideRoundingUp(observingStaff, this.getWidth()));
+    obsRows = Math.min(observers, obsRows);
+    obsRows = Math.max(obsRows, observingStaff);
     return obsRows;
   }
 
@@ -290,9 +293,5 @@ public class MatchTabView extends TabView implements Listener {
     return other != matchPlayer
         && Integration.isVanished(other.getBukkit())
         && !matchPlayer.getBukkit().hasPermission(Permissions.VANISH);
-  }
-
-  private static int divideRoundingUp(int numerator, int denominator) {
-    return (numerator + denominator - 1) / denominator;
   }
 }

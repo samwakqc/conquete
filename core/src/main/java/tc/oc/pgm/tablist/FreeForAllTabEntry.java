@@ -25,15 +25,12 @@ public class FreeForAllTabEntry extends DynamicTabEntry {
   public Component getContent(TabView view) {
     if (HostInfo.isInLobby()) return empty();
 
-    Component content = text()
+    return text()
         .append(text(match.getParticipants().size(), NamedTextColor.WHITE))
         .append(text("/", NamedTextColor.DARK_GRAY))
         .append(text(match.getMaxPlayers(), NamedTextColor.GRAY))
         .append(space())
         .append(translatable("match.info.players", NamedTextColor.YELLOW, TextDecoration.BOLD))
         .build();
-
-    boolean showStats = match.isRunning() || match.isFinished();
-    return showStats ? content.append(TeamTabEntry.STAT_COLUMN_LABELS) : content;
   }
 }
