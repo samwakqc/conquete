@@ -3,10 +3,8 @@ package tc.oc.pgm.tablist;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -139,43 +137,18 @@ public class MatchTabView extends TabView implements Listener {
         observerRows = getObserverRows(observingPlayers, observingStaff, participantRows);
         participantRows = availableRows - observerRows;
 
+        // Each team stacks as its own full-width block (not split into side-by-side columns)
+        // so every player's row has room for the kills/deaths/ratio/points/hold-time suffix
+        // MatchTabManager appends to their name.
         int y1 = this.getHeader();
-        ListIterator<Team> teamIt = teams.listIterator();
-        while (teamIt.hasNext()) {
-          int y2 = y1;
-          int[] sizes = makeTeamSizes(teamIt.nextIndex());
+        int maxY = participantRows + getHeader();
+        for (Team team : teams) {
+          int y2 = Math.min(y1 + team.getPlayers().size() + 2, maxY);
 
-          for (int x1 = 0; x1 < getWidth(); ) {
-            if (!teamIt.hasNext()) {
-              fillEmpty(x1, this.getWidth(), y1, y2);
-              break;
-            }
-
-            Team team = teamIt.next();
-            int columnsForTeam = getColumnsForTeam(team, sizes);
-            int currY2 = participantRows + getHeader(); // Default to max height
-            // Size tightly vertically when teams don't use multiple columns
-            if (columnsForTeam == 1) currY2 = Math.min(y1 + team.getPlayers().size() + 2, currY2);
-
-            if (currY2 > y2) {
-              // If the max y on this row of teams increases, fill the void under previous teams
-              fillEmpty(0, x1, y2, currY2);
-              y2 = currY2;
-            }
-
-            if (y2 > y1) { // At the very least one row will render
-              renderTeam(
-                  teamPlayers.get(team),
-                  getManager().getTeamEntry(team),
-                  true,
-                  true,
-                  x1,
-                  x1 + columnsForTeam,
-                  y1,
-                  y2);
-            }
-
-            x1 += columnsForTeam;
+          if (y2 > y1) {
+            renderTeam(
+                teamPlayers.get(team), getManager().getTeamEntry(team), true, true, 0, getWidth(),
+                y1, y2);
           }
 
           y1 = y2;
@@ -184,7 +157,8 @@ public class MatchTabView extends TabView implements Listener {
         // Clear any leftover empty space after teams
         fillEmpty(0, getWidth(), y1, participantRows);
       } else {
-        int participantRows = 2 + divideRoundingUp(participantPlayers.size(), this.getWidth());
+        // Same full-width single stacked block as the team branch, for the same reason.
+        int participantRows = 2 + participantPlayers.size();
         observerRows = getObserverRows(observingPlayers, observingStaff, participantRows);
         participantRows = availableRows - observerRows;
 
@@ -226,46 +200,11 @@ public class MatchTabView extends TabView implements Listener {
   }
 
   private int getMinimumParticipantRows() {
-    int teamsPerColumn = Math.min(this.getWidth(), teams.size());
-
-    int biggestTeamColumn = 0;
-    ListIterator<Team> teamIt = teams.listIterator();
-    while (teamIt.hasNext()) {
-      int mostRows = 0;
-      int[] sizes = makeTeamSizes(teamIt.nextIndex());
-      for (int x = 0; x < teamsPerColumn && teamIt.hasNext(); x++) {
-        Team team = teamIt.next();
-        mostRows = Math.max(
-            mostRows, divideRoundingUp(team.getPlayers().size(), getColumnsForTeam(team, sizes)));
-      }
-
-      biggestTeamColumn += 2 + mostRows;
+    int total = 0;
+    for (Team team : teams) {
+      total += 2 + team.getPlayers().size();
     }
-    return biggestTeamColumn;
-  }
-
-  private int getSize(Team team) {
-    int players = team.getPlayers().size();
-    // Once a team is reasonably above max overfill, start using that instead
-    return players > (team.getMaxOverfill() + 2) ? players : team.getMaxPlayers();
-  }
-
-  private int[] makeTeamSizes(int nextIdx) {
-    int[] sizes = new int[Math.min(teams.size() - nextIdx, getWidth())];
-    for (int i = 0; i < sizes.length; i++) sizes[i] = getSize(teams.get(nextIdx + i));
-    Arrays.sort(sizes);
-    return sizes;
-  }
-
-  private int getColumnsForTeam(Team team, int[] sizes) {
-    return switch (sizes.length) {
-      case 0, 1 -> getWidth();
-        // Two team split closer to 3-1 than to 2-2, then do that split
-      case 2 -> sizes[1] * 0.6f > sizes[0] ? getSize(team) == sizes[0] ? 1 : 3 : 2;
-        // If one out of 3 teams is bigger, give that 2 columns
-      case 3 -> sizes[2] > sizes[1] && getSize(team) == sizes[2] ? 2 : 1;
-      default -> 1;
-    };
+    return total;
   }
 
   private int getObserverRows(int observers, int observingStaff, int participantRows) {

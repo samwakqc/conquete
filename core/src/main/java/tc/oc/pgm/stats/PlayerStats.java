@@ -207,6 +207,10 @@ public class PlayerStats implements StatHolder {
     return kills / Math.max(1d, deaths);
   }
 
+  public double getDamageRatio() {
+    return damageDone / Math.max(1d, damageTaken);
+  }
+
   // 0..100
   public double getArrowAccuracy() {
     if (shotsTaken == 0) return Double.NaN;

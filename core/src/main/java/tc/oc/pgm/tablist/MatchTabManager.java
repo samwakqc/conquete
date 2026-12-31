@@ -5,6 +5,7 @@ import static net.kyori.adventure.text.Component.text;
 import static tc.oc.pgm.util.player.PlayerComponent.player;
 
 import com.google.common.collect.Range;
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
@@ -41,6 +42,8 @@ import tc.oc.pgm.ffa.Tribute;
 import tc.oc.pgm.host.HostInfo;
 import tc.oc.pgm.integrations.LuckPermsGradeIntegration;
 import tc.oc.pgm.spawns.events.ParticipantSpawnEvent;
+import tc.oc.pgm.stats.PlayerStats;
+import tc.oc.pgm.stats.StatsMatchModule;
 import tc.oc.pgm.teams.Team;
 import tc.oc.pgm.teams.TeamMatchModule;
 import tc.oc.pgm.teams.events.TeamResizeEvent;
@@ -149,12 +152,50 @@ public class MatchTabManager extends TabManager implements Listener {
       Component withGrade =
           grade == null ? name : text().append(grade).append(space()).append(name).build();
 
+      Component withHost;
       if (pl.getName().equalsIgnoreCase(HostInfo.getHost())) {
         Component hostTag = text(" ✦", NamedTextColor.GOLD, TextDecoration.BOLD);
-        return withGrade.append(hostTag);
+        withHost = withGrade.append(hostTag);
+      } else {
+        withHost = withGrade;
       }
-      return withGrade;
+
+      Component stats = mp == null ? null : playerStatsSuffix(mp);
+      return stats == null ? withHost : withHost.append(stats);
     });
+  }
+
+  /**
+   * Kills/deaths/damage-ratio and capture-count/hold-time for the tab list row, matching the
+   * stat columns a map author would expect from a pre-game lobby scoreboard. Only shown once the
+   * match is running or finished - during warmup every stat would just read zero.
+   */
+  private static @Nullable Component playerStatsSuffix(MatchPlayer mp) {
+    Match match = mp.getMatch();
+    if (!match.isRunning() && !match.isFinished()) return null;
+
+    PlayerStats stats = match.needModule(StatsMatchModule.class).getPlayerStat(mp);
+
+    return text()
+        .append(text("  ", NamedTextColor.DARK_GRAY))
+        .append(text(String.format("%2d", stats.getKills()), NamedTextColor.GREEN))
+        .append(text(" · ", NamedTextColor.DARK_GRAY))
+        .append(text(String.format("%2d", stats.getDeaths()), NamedTextColor.RED))
+        .append(text(" · ", NamedTextColor.DARK_GRAY))
+        .append(text(String.format("%5.2f", stats.getDamageRatio()), NamedTextColor.YELLOW))
+        .append(text("   ", NamedTextColor.DARK_GRAY))
+        .append(text(String.format("%2d", stats.getFlagsCaptured()), NamedTextColor.LIGHT_PURPLE))
+        .append(text("\u2691 ", NamedTextColor.LIGHT_PURPLE))
+        .append(text(formatHoldTime(stats.getLongestFlagHold()), NamedTextColor.GOLD))
+        .build();
+  }
+
+  /** Compact "49s" / "1m16s" style duration, matching the requested tab-list format exactly. */
+  private static String formatHoldTime(Duration duration) {
+    long seconds = duration.getSeconds();
+    long minutes = seconds / 60;
+    seconds %= 60;
+    return minutes > 0 ? minutes + "m" + seconds + "s" : seconds + "s";
   }
 
   protected static TabEntry[] headerFactory(Match match) {
