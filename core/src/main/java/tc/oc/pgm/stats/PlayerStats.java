@@ -1,6 +1,7 @@
 package tc.oc.pgm.stats;
 
-import static tc.oc.pgm.stats.StatType.Builtin.ASSISTS;
+import static tc.oc.pgm.stats.StatType.Builtin.DAMAGE;
+import static tc.oc.pgm.stats.StatType.Builtin.DAMAGE_TAKEN;
 import static tc.oc.pgm.stats.StatType.Builtin.DEATHS;
 import static tc.oc.pgm.stats.StatType.Builtin.KILLS;
 import static tc.oc.pgm.stats.StatType.Builtin.KILL_DEATH_RATIO;
@@ -183,7 +184,7 @@ public class PlayerStats implements StatHolder {
   // Makes a simple stat message for this player that fits in one line
 
   public Component getBasicStatsMessage() {
-    return pipeSeparated(KILLS, DEATHS, ASSISTS, KILL_STREAK, KILL_DEATH_RATIO)
+    return pipeSeparated(KILLS, DEATHS, DAMAGE, DAMAGE_TAKEN, KILL_STREAK, KILL_DEATH_RATIO)
         .color(NamedTextColor.GRAY);
   }
 
@@ -199,6 +200,7 @@ public class PlayerStats implements StatHolder {
       case KILL_DEATH_RATIO -> getKD();
       case LONGEST_BOW_SHOT -> longestBowKill;
       case DAMAGE -> damageDone;
+      case DAMAGE_TAKEN -> damageTaken;
     };
   }
 

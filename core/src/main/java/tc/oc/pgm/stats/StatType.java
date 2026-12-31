@@ -40,6 +40,12 @@ public sealed interface StatType<I> {
       public Component makeNumber(Number number) {
         return damageComponent(number.doubleValue(), GREEN);
       }
+    },
+    DAMAGE_TAKEN {
+      @Override
+      public Component makeNumber(Number number) {
+        return damageComponent(number.doubleValue(), RED);
+      }
     };
 
     public final String key = "match.stats.type." + name().toLowerCase(Locale.ROOT);
