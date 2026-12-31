@@ -35,10 +35,16 @@ public class MatchTabView extends TabView implements Listener {
 
   // Column labels for the per-player kills/deaths/ratio and points/hold-time cells, shown once
   // per header row (team or FFA) in their own columns, lined up with the data cells below them.
-  private static final TabEntry KDR_HEADER =
-      new StaticTabEntry(text("Kills · Morts · Ratio Dégâts", NamedTextColor.DARK_GRAY));
-  private static final TabEntry POINTS_HEADER =
-      new StaticTabEntry(text("Points · Temps Tenu", NamedTextColor.DARK_GRAY));
+  // A fresh StaticTabEntry is built per header row rather than sharing one instance - TabView
+  // tracks each entry by identity, so the same instance placed in two slots at once (e.g. both
+  // teams' header rows) gets treated as a move, leaving the first slot blank.
+  private static TabEntry kdrHeaderEntry() {
+    return new StaticTabEntry(text("Kills · Morts · Ratio Dégâts", NamedTextColor.DARK_GRAY));
+  }
+
+  private static TabEntry pointsHeaderEntry() {
+    return new StaticTabEntry(text("Points · Temps Tenu", NamedTextColor.DARK_GRAY));
+  }
 
   private final List<MatchPlayer> observerPlayers = new ArrayList<>();
   private final List<MatchPlayer> participantPlayers = new ArrayList<>();
@@ -96,8 +102,8 @@ public class MatchTabView extends TabView implements Listener {
 
     if (header != null && y1 < y2) { // Render the header row
       this.setSlot(0, y1, header);
-      this.setSlot(1, y1, showStats ? KDR_HEADER : null);
-      this.setSlot(2, y1, showStats ? POINTS_HEADER : null);
+      this.setSlot(1, y1, showStats ? kdrHeaderEntry() : null);
+      this.setSlot(2, y1, showStats ? pointsHeaderEntry() : null);
       this.setSlot(3, y1, null);
       y1 += 1;
     }
