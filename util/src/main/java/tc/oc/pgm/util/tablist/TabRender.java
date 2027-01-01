@@ -136,8 +136,15 @@ public class TabRender {
   public void setHeaderFooter(Component header, Component footer) {
     // Not Audience#sendPlayerListHeaderAndFooter: adventure-platform-bukkit's own detection of
     // the server's header/footer-sending strategy doesn't reliably pick a working one on
-    // PandaSpigot, so this sends the packet directly like the rest of the fake tab list.
-    TAB_PACKETS.headerFooterPacket(header, footer).send(this.view.getViewer());
+    // PandaSpigot, so this sends the packet directly like the rest of the fake tab list. That
+    // means it also has to resolve translatable components itself first, same as getJson(entry)
+    // does for grid rows - sendPlayerListHeaderAndFooter used to do this as part of its own
+    // rendering, which is why the keys and args came through unresolved without it.
+    Player viewer = this.view.getViewer();
+    TAB_PACKETS
+        .headerFooterPacket(
+            TextTranslations.translate(header, viewer), TextTranslations.translate(footer, viewer))
+        .send(viewer);
   }
 
   public void updateFakeEntity(TabEntry entry, boolean create) {

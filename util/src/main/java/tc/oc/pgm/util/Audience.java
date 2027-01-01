@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import net.kyori.adventure.audience.ForwardingAudience;
+import net.kyori.adventure.audience.MessageType;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.sound.Sound;
@@ -22,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import tc.oc.pgm.util.bukkit.BukkitUtils;
 import tc.oc.pgm.util.bukkit.Sounds;
 import tc.oc.pgm.util.text.ComponentRenderer;
+import tc.oc.pgm.util.text.TextTranslations;
 
 /** Receiver of chat messages, sounds, titles, and other media. */
 @FunctionalInterface
@@ -32,6 +34,15 @@ public interface Audience extends ForwardingAudience.Single {
   default void sendWarning(ComponentLike message) {
     sendMessage(WARNING_MESSAGE.append(message.asComponent().colorIfAbsent(NamedTextColor.RED)));
     playSound(Sounds.WARNING);
+  }
+
+  // PandaSpigot's own native Adventure support makes BukkitAudiences skip the configured
+  // componentRenderer below for some send paths, so a translatable() component (map authorship,
+  // stat labels, etc) reaches the client with its raw key instead of resolved text. Resolve it
+  // here first, so only already-literal components ever reach the delegate.
+  @Override
+  default void sendMessage(Identity source, ComponentLike message, MessageType type) {
+    Single.super.sendMessage(source, TextTranslations.translate(message.asComponent(), this), type);
   }
 
   default void playSound(Sound sound, Location location) {
