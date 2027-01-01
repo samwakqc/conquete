@@ -10,7 +10,6 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import tc.oc.pgm.util.Audience;
 import tc.oc.pgm.util.nms.EnumPlayerInfoAction;
 import tc.oc.pgm.util.nms.packets.Packet;
 import tc.oc.pgm.util.nms.packets.TabPackets;
@@ -135,7 +134,10 @@ public class TabRender {
   }
 
   public void setHeaderFooter(Component header, Component footer) {
-    Audience.get(view.getViewer()).sendPlayerListHeaderAndFooter(header, footer);
+    // Not Audience#sendPlayerListHeaderAndFooter: adventure-platform-bukkit's own detection of
+    // the server's header/footer-sending strategy doesn't reliably pick a working one on
+    // PandaSpigot, so this sends the packet directly like the rest of the fake tab list.
+    TAB_PACKETS.headerFooterPacket(header, footer).send(this.view.getViewer());
   }
 
   public void updateFakeEntity(TabEntry entry, boolean create) {

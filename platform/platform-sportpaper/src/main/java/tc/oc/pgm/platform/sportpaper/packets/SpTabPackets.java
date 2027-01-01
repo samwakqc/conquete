@@ -9,6 +9,7 @@ import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -20,6 +21,7 @@ import net.minecraft.server.v1_8_R3.EntityPlayer;
 import net.minecraft.server.v1_8_R3.IChatBaseComponent;
 import net.minecraft.server.v1_8_R3.PacketPlayOutNamedEntitySpawn;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo;
+import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
 import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardTeam;
 import net.minecraft.server.v1_8_R3.WorldSettings;
 import org.bukkit.Bukkit;
@@ -41,6 +43,24 @@ import tc.oc.pgm.util.skin.Skin;
 @Supports(PANDASPIGOT)
 public class SpTabPackets implements TabPackets, PacketSender {
 
+  private static final MinecraftComponentSerializer SERIALIZER = MinecraftComponentSerializer.get();
+
+  // SportPaper and PandaSpigot both keep these private on this one packet (unlike the others
+  // this class writes fields on directly), so they're set through reflection instead.
+  private static final Field HEADER_FOOTER_HEADER;
+  private static final Field HEADER_FOOTER_FOOTER;
+
+  static {
+    try {
+      HEADER_FOOTER_HEADER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("a");
+      HEADER_FOOTER_HEADER.setAccessible(true);
+      HEADER_FOOTER_FOOTER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("b");
+      HEADER_FOOTER_FOOTER.setAccessible(true);
+    } catch (ReflectiveOperationException e) {
+      throw new ExceptionInInitializerError(e);
+    }
+  }
+
   @Override
   public PlayerInfo createPlayerInfoPacket(EnumPlayerInfoAction action) {
     return new SpPlayerInfo(new PacketPlayOutPlayerInfo(toNmsAction(action)));
@@ -59,6 +79,18 @@ public class SpTabPackets implements TabPackets, PacketSender {
         (byte) location.getPitch(),
         CraftItemStack.asNMSCopy(null),
         dataWatcher));
+  }
+
+  @Override
+  public Packet headerFooterPacket(Component header, Component footer) {
+    PacketPlayOutPlayerListHeaderFooter packet = new PacketPlayOutPlayerListHeaderFooter();
+    try {
+      HEADER_FOOTER_HEADER.set(packet, SERIALIZER.serialize(header));
+      HEADER_FOOTER_FOOTER.set(packet, SERIALIZER.serialize(footer));
+    } catch (IllegalAccessException e) {
+      throw new RuntimeException(e);
+    }
+    return new SpPacket<>(packet);
   }
 
   @Override

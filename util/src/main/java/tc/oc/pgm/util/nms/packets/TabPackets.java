@@ -18,6 +18,8 @@ public interface TabPackets {
 
   Packet spawnPlayerPacket(int entityId, UUID uuid, Location location, Player player);
 
+  Packet headerFooterPacket(Component header, Component footer);
+
   default Packet teamCreatePacket(
       String name,
       String displayName,
