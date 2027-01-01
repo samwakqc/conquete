@@ -29,6 +29,7 @@ import tc.oc.pgm.api.setting.SettingKey;
 import tc.oc.pgm.api.setting.SettingValue;
 import tc.oc.pgm.classes.PlayerClass;
 import tc.oc.pgm.command.CancelCommand;
+import tc.oc.pgm.command.CycleCommand;
 import tc.oc.pgm.command.HostCommand;
 import tc.oc.pgm.host.HostCommandGate;
 import tc.oc.pgm.command.JoinCommand;
@@ -96,6 +97,7 @@ public class PGMCommandGraph extends CommandGraph<PGM> {
     manager.registerCommandPreProcessor(new HostCommandGate());
 
     register(new CancelCommand());
+    register(new CycleCommand());
     register(new HostCommand());
     register(new JoinCommand());
     register(new ListCommand());
