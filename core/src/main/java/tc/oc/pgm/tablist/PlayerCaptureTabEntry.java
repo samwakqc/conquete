@@ -55,9 +55,9 @@ public class PlayerCaptureTabEntry extends DynamicTabEntry {
 
     PlayerStats stats = match.needModule(StatsMatchModule.class).getPlayerStat(mp);
     return text()
-        .append(StatsMatchModule.damageComponent(stats.getDamageTaken(), NamedTextColor.RED))
-        .append(text(" · ", NamedTextColor.DARK_GRAY))
         .append(StatsMatchModule.damageComponent(stats.getDamageDone(), NamedTextColor.GREEN))
+        .append(text(" · ", NamedTextColor.DARK_GRAY))
+        .append(StatsMatchModule.damageComponent(stats.getDamageTaken(), NamedTextColor.RED))
         .build();
   }
 }

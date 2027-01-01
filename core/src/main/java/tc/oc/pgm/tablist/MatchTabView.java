@@ -43,7 +43,7 @@ public class MatchTabView extends TabView implements Listener {
   }
 
   private static TabEntry damageHeaderEntry() {
-    return new StaticTabEntry(text("Dégâts Subis · Dégâts Infligé", NamedTextColor.DARK_GRAY));
+    return new StaticTabEntry(text("Dégâts Infligé · Dégâts Subis", NamedTextColor.DARK_GRAY));
   }
 
   private final List<MatchPlayer> observerPlayers = new ArrayList<>();
