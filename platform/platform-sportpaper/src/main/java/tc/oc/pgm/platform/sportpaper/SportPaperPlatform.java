@@ -2,6 +2,7 @@ package tc.oc.pgm.platform.sportpaper;
 
 import static tc.oc.pgm.util.platform.Supports.Priority.HIGHEST;
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -13,6 +14,7 @@ import tc.oc.pgm.util.platform.Platform;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(value = SPORTPAPER, priority = HIGHEST)
+@Supports(value = PANDASPIGOT, priority = HIGHEST)
 public class SportPaperPlatform implements Platform.Manifest {
 
   @Override

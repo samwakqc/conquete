@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.material;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import org.bukkit.World;
 import org.bukkit.inventory.FurnaceRecipe;
@@ -14,6 +15,7 @@ import tc.oc.pgm.util.xml.InvalidXMLException;
 import tc.oc.pgm.util.xml.Node;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpRecipeUtils implements RecipeUtils {
 
   @Override

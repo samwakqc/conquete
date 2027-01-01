@@ -2,6 +2,7 @@ package tc.oc.pgm.platform.sportpaper.modules.gamerules;
 
 import static tc.oc.pgm.util.Assert.assertNotNull;
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -13,6 +14,7 @@ import tc.oc.pgm.util.bukkit.GameRule;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 @NullMarked
 public class SpGameRules implements tc.oc.pgm.util.bukkit.GameRules.GameRuleRegistry {
   private static final @Unmodifiable Map<String, GameRule<?>> GAME_RULES = new Builder().build();

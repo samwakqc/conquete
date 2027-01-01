@@ -18,7 +18,8 @@ public @interface Supports {
   Priority priority() default Priority.MEDIUM;
 
   enum Variant {
-    SPORTPAPER(sv -> sv.getVersion().contains("SportPaper"));
+    SPORTPAPER(sv -> sv.getVersion().contains("SportPaper")),
+    PANDASPIGOT(sv -> sv.getVersion().contains("PandaSpigot"));
 
     public final Predicate<Server> matcher;
 

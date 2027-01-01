@@ -13,6 +13,9 @@ dependencies {
 
     implementation(project(":util"))
     runtimeOnly(project(":platform-sportpaper")) { exclude("*") }
+
+    // SportPaper bundles fastutil, but PandaSpigot does not, so shade our own copy in.
+    implementation("it.unimi.dsi:fastutil:8.5.15")
 }
 
 
@@ -25,6 +28,7 @@ tasks.named<ShadowJar>("shadowJar") {
     minimize {
         // Exclude from minimization as they're required at runtime
         exclude(project(":platform-sportpaper"))
+        exclude(dependency("it.unimi.dsi:fastutil"))
     }
 
     dependencies {

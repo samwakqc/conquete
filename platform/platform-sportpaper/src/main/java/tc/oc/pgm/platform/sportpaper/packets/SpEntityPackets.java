@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.packets;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,7 @@ import tc.oc.pgm.util.nms.packets.Packet;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpEntityPackets implements EntityPackets {
 
   private static final int WITHER_SKULL = 66;

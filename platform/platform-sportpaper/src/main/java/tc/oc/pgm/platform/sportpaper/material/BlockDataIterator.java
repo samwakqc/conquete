@@ -85,7 +85,7 @@ class BlockDataIterator implements Iterator<BlockData>, BlockData, LegacyMateria
 
   @Override
   public void applyTo(BlockState block) {
-    block.setMaterialData(new org.bukkit.material.MaterialData(materialId, data));
+    block.setData(new org.bukkit.material.MaterialData(materialId, data));
   }
 
   @Override

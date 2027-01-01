@@ -4,6 +4,7 @@ import static org.bukkit.craftbukkit.v1_8_R3.util.LongHash.lsw;
 import static org.bukkit.craftbukkit.v1_8_R3.util.LongHash.msw;
 import static org.bukkit.craftbukkit.v1_8_R3.util.LongHash.toLong;
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 import static tc.oc.pgm.util.reflect.ReflectionUtils.getField;
 import static tc.oc.pgm.util.reflect.ReflectionUtils.setField;
 
@@ -46,6 +47,7 @@ import tc.oc.pgm.util.platform.Supports;
 import tc.oc.pgm.util.skin.Skin;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpPlayerUtils implements PlayerUtils, PacketSender {
 
   @Override

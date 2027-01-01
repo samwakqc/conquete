@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.impl;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
@@ -14,6 +15,7 @@ import tc.oc.pgm.util.material.BlockMaterialData;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 @SuppressWarnings("deprecation")
 public class SpEffects implements Effects {
   @Override

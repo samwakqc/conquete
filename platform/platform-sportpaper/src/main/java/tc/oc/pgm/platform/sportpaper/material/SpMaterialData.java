@@ -48,7 +48,7 @@ class SpMaterialData implements LegacyMaterialData, ItemMaterialData, BlockMater
 
   @Override
   public void applyTo(BlockState block) {
-    block.setMaterialData(new org.bukkit.material.MaterialData(material, (byte) damage));
+    block.setData(new org.bukkit.material.MaterialData(material, (byte) damage));
   }
 
   @Override

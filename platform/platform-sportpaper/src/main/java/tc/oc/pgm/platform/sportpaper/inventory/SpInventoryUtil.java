@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.inventory;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.Collection;
 import java.util.Set;
@@ -19,6 +20,7 @@ import tc.oc.pgm.util.inventory.InventoryUtils;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpInventoryUtil implements InventoryUtils.InventoryUtilsPlatform {
 
   @Override

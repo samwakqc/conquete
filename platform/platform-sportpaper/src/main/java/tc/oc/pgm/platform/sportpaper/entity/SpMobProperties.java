@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.entity;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Horse;
@@ -9,6 +10,7 @@ import tc.oc.pgm.entity.MobProperties;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpMobProperties extends MobProperties {
 
   public SpMobProperties() {

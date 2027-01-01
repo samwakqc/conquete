@@ -5,6 +5,7 @@ import static net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo.EnumPlayerInf
 import static net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo.EnumPlayerInfoAction.UPDATE_DISPLAY_NAME;
 import static net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo.EnumPlayerInfoAction.UPDATE_LATENCY;
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
@@ -37,6 +38,7 @@ import tc.oc.pgm.util.platform.Supports;
 import tc.oc.pgm.util.skin.Skin;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpTabPackets implements TabPackets, PacketSender {
 
   @Override

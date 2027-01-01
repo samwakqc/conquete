@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.inventory;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import com.google.common.collect.SetMultimap;
 import org.bukkit.attribute.Attribute;
@@ -15,6 +16,7 @@ import tc.oc.pgm.util.xml.Node;
 import tc.oc.pgm.util.xml.XMLUtils;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpAttributeUtils implements AttributeUtils {
 
   @Override

@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.material;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.HashSet;
 import java.util.Iterator;
@@ -34,6 +35,7 @@ import tc.oc.pgm.util.xml.InvalidXMLException;
 import tc.oc.pgm.util.xml.Node;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 @SuppressWarnings("deprecation")
 public class SpMaterialUtils implements MaterialUtils {
   private static final int ENCODED_NULL_MATERIAL = -1;

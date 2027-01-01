@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.material;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import com.google.common.collect.ImmutableSet;
 import net.kyori.adventure.text.Component;
@@ -25,6 +26,7 @@ import tc.oc.pgm.util.platform.Supports;
 import tc.oc.pgm.util.text.TextTranslations;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 @SuppressWarnings("deprecation")
 public class SpColorUtils implements ColorUtils {
 

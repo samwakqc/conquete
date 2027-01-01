@@ -119,7 +119,13 @@ public class SportPaperListener implements Listener {
         new ExtraPingDataRequestEvent() {
           @Override
           public JsonObject getServerListExtra(Plugin plugin) {
-            return event.getOrCreateExtra(plugin);
+            // PandaSpigot lacks SportPaper/Paper's extra-ping-data API, so the JSON is
+            // populated but never actually attached to the real ping response there.
+            try {
+              return event.getOrCreateExtra(plugin);
+            } catch (NoSuchMethodError e) {
+              return new JsonObject();
+            }
           }
         },
         event);

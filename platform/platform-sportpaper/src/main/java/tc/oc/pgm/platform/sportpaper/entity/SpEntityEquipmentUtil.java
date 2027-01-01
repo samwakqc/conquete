@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.entity;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.LivingEntity;
@@ -10,6 +11,7 @@ import tc.oc.pgm.util.inventory.EntityEquipmentUtil;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpEntityEquipmentUtil implements EntityEquipmentUtil {
   @Override
   public void setOffHand(LivingEntity entity, ItemStack stack) {

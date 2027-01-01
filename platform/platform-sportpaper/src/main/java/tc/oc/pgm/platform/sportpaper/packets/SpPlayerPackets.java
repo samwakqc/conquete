@@ -3,6 +3,7 @@ package tc.oc.pgm.platform.sportpaper.packets;
 import static net.minecraft.server.v1_8_R3.PacketPlayOutWorldBorder.EnumWorldBorderAction.SET_WARNING_BLOCKS;
 import static tc.oc.pgm.util.nms.Packets.ENTITIES;
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +26,7 @@ import tc.oc.pgm.util.nms.packets.PlayerPackets;
 import tc.oc.pgm.util.platform.Supports;
 
 @Supports(SPORTPAPER)
+@Supports(PANDASPIGOT)
 public class SpPlayerPackets implements PlayerPackets, PacketSender {
 
   private static final int TYPE_FLOAT = 3;

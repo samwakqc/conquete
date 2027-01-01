@@ -1,6 +1,7 @@
 package tc.oc.pgm.platform.sportpaper.impl;
 
 import static tc.oc.pgm.util.platform.Supports.Variant.SPORTPAPER;
+import static tc.oc.pgm.util.platform.Supports.Variant.PANDASPIGOT;
 
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.potion.CraftPotionEffectType;
@@ -12,6 +13,7 @@ import tc.oc.pgm.util.platform.Supports;
 import tc.oc.pgm.util.text.MinecraftComponent;
 
 @Supports(value = SPORTPAPER)
+@Supports(value = PANDASPIGOT)
 public class SpMinecraftTranslator implements MinecraftComponent.MinecraftTranslator {
   private static final String ENTITY_TYPE_FORMAT = "entity.%s.name";
 
