@@ -28,7 +28,6 @@ import net.minecraft.server.v1_8_R3.WorldSettings;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.NameTagVisibility;
 import org.jspecify.annotations.Nullable;
@@ -64,6 +63,19 @@ public class SpTabPackets implements TabPackets, PacketSender {
   // Same story for PacketPlayOutPlayerInfo's entry list.
   private static final Field PLAYER_INFO_DATA;
 
+  // SportPaper adds a (int,UUID,double,double,double,byte,byte,ItemStack,DataWatcher)
+  // constructor to this packet; PandaSpigot only has the vanilla no-arg and (EntityHuman)
+  // ones, and stores position as block-coords*32 fixed-point ints, so it's built by hand.
+  private static final Field NAMED_SPAWN_ENTITY_ID;
+  private static final Field NAMED_SPAWN_UUID;
+  private static final Field NAMED_SPAWN_X;
+  private static final Field NAMED_SPAWN_Y;
+  private static final Field NAMED_SPAWN_Z;
+  private static final Field NAMED_SPAWN_YAW;
+  private static final Field NAMED_SPAWN_PITCH;
+  private static final Field NAMED_SPAWN_HELD_ITEM;
+  private static final Field NAMED_SPAWN_DATA_WATCHER;
+
   static {
     try {
       HEADER_FOOTER_HEADER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("a");
@@ -90,6 +102,25 @@ public class SpTabPackets implements TabPackets, PacketSender {
 
       PLAYER_INFO_DATA = PacketPlayOutPlayerInfo.class.getDeclaredField("b");
       PLAYER_INFO_DATA.setAccessible(true);
+
+      NAMED_SPAWN_ENTITY_ID = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("a");
+      NAMED_SPAWN_ENTITY_ID.setAccessible(true);
+      NAMED_SPAWN_UUID = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("b");
+      NAMED_SPAWN_UUID.setAccessible(true);
+      NAMED_SPAWN_X = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("c");
+      NAMED_SPAWN_X.setAccessible(true);
+      NAMED_SPAWN_Y = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("d");
+      NAMED_SPAWN_Y.setAccessible(true);
+      NAMED_SPAWN_Z = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("e");
+      NAMED_SPAWN_Z.setAccessible(true);
+      NAMED_SPAWN_YAW = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("f");
+      NAMED_SPAWN_YAW.setAccessible(true);
+      NAMED_SPAWN_PITCH = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("g");
+      NAMED_SPAWN_PITCH.setAccessible(true);
+      NAMED_SPAWN_HELD_ITEM = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("h");
+      NAMED_SPAWN_HELD_ITEM.setAccessible(true);
+      NAMED_SPAWN_DATA_WATCHER = PacketPlayOutNamedEntitySpawn.class.getDeclaredField("i");
+      NAMED_SPAWN_DATA_WATCHER.setAccessible(true);
     } catch (ReflectiveOperationException e) {
       throw new ExceptionInInitializerError(e);
     }
@@ -103,16 +134,21 @@ public class SpTabPackets implements TabPackets, PacketSender {
   @Override
   public Packet spawnPlayerPacket(int entityId, UUID uuid, Location location, Player player) {
     DataWatcher dataWatcher = copyDataWatcher(player);
-    return new SpPacket<>(new PacketPlayOutNamedEntitySpawn(
-        entityId,
-        uuid,
-        location.getX(),
-        location.getY(),
-        location.getZ(),
-        (byte) location.getYaw(),
-        (byte) location.getPitch(),
-        CraftItemStack.asNMSCopy(null),
-        dataWatcher));
+    PacketPlayOutNamedEntitySpawn packet = new PacketPlayOutNamedEntitySpawn();
+    try {
+      NAMED_SPAWN_ENTITY_ID.set(packet, entityId);
+      NAMED_SPAWN_UUID.set(packet, uuid);
+      NAMED_SPAWN_X.set(packet, (int) Math.floor(location.getX() * 32.0D));
+      NAMED_SPAWN_Y.set(packet, (int) Math.floor(location.getY() * 32.0D));
+      NAMED_SPAWN_Z.set(packet, (int) Math.floor(location.getZ() * 32.0D));
+      NAMED_SPAWN_YAW.set(packet, (byte) location.getYaw());
+      NAMED_SPAWN_PITCH.set(packet, (byte) location.getPitch());
+      NAMED_SPAWN_HELD_ITEM.set(packet, -1); // always spawned bare-handed, see below
+      NAMED_SPAWN_DATA_WATCHER.set(packet, dataWatcher);
+    } catch (IllegalAccessException e) {
+      throw new RuntimeException(e);
+    }
+    return new SpPacket<>(packet);
   }
 
   @Override
