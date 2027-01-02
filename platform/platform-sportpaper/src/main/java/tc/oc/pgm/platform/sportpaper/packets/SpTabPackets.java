@@ -61,6 +61,9 @@ public class SpTabPackets implements TabPackets, PacketSender {
   private static final Field TEAM_METHOD;
   private static final Field TEAM_FLAGS;
 
+  // Same story for PacketPlayOutPlayerInfo's entry list.
+  private static final Field PLAYER_INFO_DATA;
+
   static {
     try {
       HEADER_FOOTER_HEADER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("a");
@@ -84,6 +87,9 @@ public class SpTabPackets implements TabPackets, PacketSender {
       TEAM_METHOD.setAccessible(true);
       TEAM_FLAGS = PacketPlayOutScoreboardTeam.class.getDeclaredField("i");
       TEAM_FLAGS.setAccessible(true);
+
+      PLAYER_INFO_DATA = PacketPlayOutPlayerInfo.class.getDeclaredField("b");
+      PLAYER_INFO_DATA.setAccessible(true);
     } catch (ReflectiveOperationException e) {
       throw new ExceptionInInitializerError(e);
     }
@@ -213,13 +219,22 @@ public class SpTabPackets implements TabPackets, PacketSender {
       var nmsComponent =
           displayName == null ? null : (IChatBaseComponent) SERIALIZER.serialize(displayName);
 
-      packet.b.add(packet
+      entries().add(packet
       .new PlayerInfoData(profile, ping, WorldSettings.EnumGamemode.SURVIVAL, nmsComponent));
     }
 
     @Override
     public boolean isNotEmpty() {
-      return !packet.b.isEmpty();
+      return !entries().isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<PacketPlayOutPlayerInfo.PlayerInfoData> entries() {
+      try {
+        return (List<PacketPlayOutPlayerInfo.PlayerInfoData>) PLAYER_INFO_DATA.get(packet);
+      } catch (IllegalAccessException e) {
+        throw new RuntimeException(e);
+      }
     }
   }
 }
