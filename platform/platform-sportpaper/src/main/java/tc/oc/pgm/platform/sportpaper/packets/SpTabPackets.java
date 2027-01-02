@@ -50,12 +50,40 @@ public class SpTabPackets implements TabPackets, PacketSender {
   private static final Field HEADER_FOOTER_HEADER;
   private static final Field HEADER_FOOTER_FOOTER;
 
+  // PandaSpigot keeps every field of PacketPlayOutScoreboardTeam private too (SportPaper leaves
+  // them package-visible), so these also go through reflection.
+  private static final Field TEAM_NAME;
+  private static final Field TEAM_DISPLAY_NAME;
+  private static final Field TEAM_PREFIX;
+  private static final Field TEAM_SUFFIX;
+  private static final Field TEAM_NAME_TAG_VISIBILITY;
+  private static final Field TEAM_PLAYERS;
+  private static final Field TEAM_METHOD;
+  private static final Field TEAM_FLAGS;
+
   static {
     try {
       HEADER_FOOTER_HEADER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("a");
       HEADER_FOOTER_HEADER.setAccessible(true);
       HEADER_FOOTER_FOOTER = PacketPlayOutPlayerListHeaderFooter.class.getDeclaredField("b");
       HEADER_FOOTER_FOOTER.setAccessible(true);
+
+      TEAM_NAME = PacketPlayOutScoreboardTeam.class.getDeclaredField("a");
+      TEAM_NAME.setAccessible(true);
+      TEAM_DISPLAY_NAME = PacketPlayOutScoreboardTeam.class.getDeclaredField("b");
+      TEAM_DISPLAY_NAME.setAccessible(true);
+      TEAM_PREFIX = PacketPlayOutScoreboardTeam.class.getDeclaredField("c");
+      TEAM_PREFIX.setAccessible(true);
+      TEAM_SUFFIX = PacketPlayOutScoreboardTeam.class.getDeclaredField("d");
+      TEAM_SUFFIX.setAccessible(true);
+      TEAM_NAME_TAG_VISIBILITY = PacketPlayOutScoreboardTeam.class.getDeclaredField("e");
+      TEAM_NAME_TAG_VISIBILITY.setAccessible(true);
+      TEAM_PLAYERS = PacketPlayOutScoreboardTeam.class.getDeclaredField("g");
+      TEAM_PLAYERS.setAccessible(true);
+      TEAM_METHOD = PacketPlayOutScoreboardTeam.class.getDeclaredField("h");
+      TEAM_METHOD.setAccessible(true);
+      TEAM_FLAGS = PacketPlayOutScoreboardTeam.class.getDeclaredField("i");
+      TEAM_FLAGS.setAccessible(true);
     } catch (ReflectiveOperationException e) {
       throw new ExceptionInInitializerError(e);
     }
@@ -105,19 +133,26 @@ public class SpTabPackets implements TabPackets, PacketSender {
       NameTagVisibility nameTagVisibility,
       Collection<String> players) {
     PacketPlayOutScoreboardTeam packet = new PacketPlayOutScoreboardTeam();
-    packet.a = name;
-    packet.b = displayName;
-    packet.c = prefix;
-    packet.d = suffix;
-    packet.e = nameTagVisibility == null ? null : CraftTeam.bukkitToNotch(nameTagVisibility).e;
-    // packet.f = color
-    packet.g = players == null ? Lists.newArrayList() : players;
-    packet.h = operation.ordinal();
+    int flags = 0;
     if (friendlyFire) {
-      packet.i |= 1;
+      flags |= 1;
     }
     if (seeFriendlyInvisibles) {
-      packet.i |= 2;
+      flags |= 2;
+    }
+    try {
+      TEAM_NAME.set(packet, name);
+      TEAM_DISPLAY_NAME.set(packet, displayName);
+      TEAM_PREFIX.set(packet, prefix);
+      TEAM_SUFFIX.set(packet, suffix);
+      TEAM_NAME_TAG_VISIBILITY.set(
+          packet, nameTagVisibility == null ? null : CraftTeam.bukkitToNotch(nameTagVisibility).e);
+      // TEAM_COLOR (field "f") intentionally left unset, same as before
+      TEAM_PLAYERS.set(packet, players == null ? Lists.newArrayList() : players);
+      TEAM_METHOD.set(packet, operation.ordinal());
+      TEAM_FLAGS.set(packet, flags);
+    } catch (IllegalAccessException e) {
+      throw new RuntimeException(e);
     }
 
     return new SpPacket<>(packet);
