@@ -71,11 +71,6 @@ public abstract class GoalDefinition extends SelfIdentifyingFeatureDefinition {
       Pattern.compile(
           "Monument|Core|Wool|Flag|Antenna|Base|Ship|Orb|Tower|Pillar|Inhibitor|Reactor|Engine");
 
-  // See "misc.top" for examples
-  private static final Pattern DESCRIPTOR_PATTERN =
-      Pattern.compile(
-          "Top|Bottom|Front|Back|Rear|Left|Right|Center|Mid|North|South|East|West|White|Orange|Magenta|Yellow|Lime|Pink|Gray|Cyan|Purple|Blue|Brown|Green|Red|Black|Light");
-
   // TODO: Support languages where words are ordered right-to-left
   private static Component translateName(final String name) {
     final TextComponent.Builder text = text();
@@ -86,9 +81,9 @@ public abstract class GoalDefinition extends SelfIdentifyingFeatureDefinition {
       }
       if (OBJECTIVE_PATTERN.matcher(section).matches()) {
         text.append(translatable("objective.name." + section.toLowerCase()));
-      } else if (DESCRIPTOR_PATTERN.matcher(section).matches()) {
-        text.append(translatable("misc." + section.toLowerCase()));
       } else {
+        // Descriptor words (Top, Mid, colors, ...) used to auto-translate via "misc.<word>",
+        // but point/hill names are meant to stay in the language the map author wrote them in.
         text.append(text(section));
       }
       results++;
