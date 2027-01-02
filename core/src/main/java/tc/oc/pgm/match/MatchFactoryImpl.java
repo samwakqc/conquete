@@ -404,7 +404,8 @@ public class MatchFactoryImpl implements MatchFactory, Callable<Match> {
 
     private void ensureEmpty(World world) {
       // No one left, we're good
-      if (world.getPlayerCount() <= 0) return;
+      // World.getPlayerCount() doesn't exist on PandaSpigot - getPlayers().size() works on both.
+      if (world.getPlayers().isEmpty()) return;
 
       var spawn = match.moduleRequire(SpawnMatchModule.class).getDefaultSpawn();
       for (Player player : world.getPlayers()) {

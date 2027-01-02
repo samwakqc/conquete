@@ -438,7 +438,12 @@ public class MatchPlayerImpl implements MatchPlayer, Comparable<MatchPlayer> {
 
   @Override
   public AttributeInstance getAttribute(Attribute attribute) {
-    return getBukkit().getAttribute(attribute);
+    try {
+      return getBukkit().getAttribute(attribute);
+    } catch (NoSuchMethodError e) {
+      // PandaSpigot's CraftPlayer doesn't implement Bukkit's Attributable at all.
+      return null;
+    }
   }
 
   @Override
