@@ -23,12 +23,12 @@ import net.minecraft.server.v1_8_R3.PacketPlayOutNamedEntitySpawn;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
 import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardTeam;
+import net.minecraft.server.v1_8_R3.ScoreboardTeamBase;
 import net.minecraft.server.v1_8_R3.WorldSettings;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
-import org.bukkit.craftbukkit.v1_8_R3.scoreboard.CraftTeam;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.NameTagVisibility;
 import org.jspecify.annotations.Nullable;
@@ -146,7 +146,12 @@ public class SpTabPackets implements TabPackets, PacketSender {
       TEAM_PREFIX.set(packet, prefix);
       TEAM_SUFFIX.set(packet, suffix);
       TEAM_NAME_TAG_VISIBILITY.set(
-          packet, nameTagVisibility == null ? null : CraftTeam.bukkitToNotch(nameTagVisibility).e);
+          packet,
+          nameTagVisibility == null
+              ? null
+              // CraftTeam.bukkitToNotch does the same lookup but CraftTeam is package-private on
+              // PandaSpigot - Bukkit's and NMS's enum constant names match 1:1, so skip it.
+              : ScoreboardTeamBase.EnumNameTagVisibility.valueOf(nameTagVisibility.name()).e);
       // TEAM_COLOR (field "f") intentionally left unset, same as before
       TEAM_PLAYERS.set(packet, players == null ? Lists.newArrayList() : players);
       TEAM_METHOD.set(packet, operation.ordinal());
