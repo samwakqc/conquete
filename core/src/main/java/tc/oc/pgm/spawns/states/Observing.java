@@ -90,8 +90,7 @@ public class Observing extends State {
           // per-team grid shows them under the right column) - Aucune by default until they
           // pick a side.
           HostSide side = HostInfo.getSide(bukkit.getName());
-          HostTeams.assign(
-              player.getMatch(), player, side == null ? HostTeams.NONE_TEAM_NAME : side.getDisplayName());
+          HostTeams.assign(player.getMatch(), player, side);
 
           if (bukkit.getName().equals(HostInfo.getHost())) {
             player.getInventory().setItem(MapPickerListener.BOOK_SLOT, MapPickerListener.createBook(bukkit));
@@ -143,7 +142,7 @@ public class Observing extends State {
     HostSide side = HostInfo.getSide(bukkit.getName());
     if (side == null) return;
 
-    HostTeams.assign(player.getMatch(), player, side.getDisplayName());
+    HostTeams.assign(player.getMatch(), player, side);
   }
 
   @Override

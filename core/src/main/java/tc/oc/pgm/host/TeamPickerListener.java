@@ -165,7 +165,7 @@ public class TeamPickerListener implements Listener {
       Audience.get(player).sendMessage(text("Équipe retirée.", NamedTextColor.GRAY));
 
       if (matchPlayer != null) {
-        HostTeams.assign(matchPlayer.getMatch(), matchPlayer, HostTeams.NONE_TEAM_NAME);
+        HostTeams.assign(matchPlayer.getMatch(), matchPlayer, null);
         HostTabList.invalidate(matchPlayer.getMatch());
       }
       return;
@@ -180,7 +180,7 @@ public class TeamPickerListener implements Listener {
             .append(text(side.getDisplayName(), toAdventure(side))));
 
     if (matchPlayer != null) {
-      HostTeams.assign(matchPlayer.getMatch(), matchPlayer, side.getDisplayName());
+      HostTeams.assign(matchPlayer.getMatch(), matchPlayer, side);
       HostTabList.invalidate(matchPlayer.getMatch());
     }
   }
